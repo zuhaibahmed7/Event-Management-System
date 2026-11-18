@@ -1,11 +1,27 @@
-<div align="center">
+# CampusHub — Campus Event Management System
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A React + Vite frontend for discovering, scheduling, and managing university events across Guest, Attendee, Organizer, and Administrator roles.
 
-  <h1>Built with AI Studio</h2>
+## Features
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Event Discovery**: Real-time debounced search, category/venue/date filters, and Grid or monthly Calendar views.
+- **Registrations & Passes**: Capacity tracking, approval workflows, and digital event passes.
+- **Organizer & Admin Portals**: Event publishing with venue/time clash detection, attendance marking, organizer approvals, and analytics reports.
+- **Themes & 3D Visuals**: Earthy Warm + Teal dark/light themes with interactive 3D hero scenes.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Quick Start
 
-</div>
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+```
+
+## Tech Stack
+
+React, Vite, React Router, Framer Motion, Three.js (`@react-three/fiber`), Recharts, and Lucide Icons.

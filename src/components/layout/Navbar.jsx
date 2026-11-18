@@ -1,0 +1,347 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Bell,
+  Check,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import { BRAND, DEMO_PRESETS, USER_ROLES } from '../../config/brand.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useNotifications } from '../../context/NotificationContext.jsx';
+import { useTheme } from '../../context/ThemeContext.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
+import { Avatar } from '../ui/BasicPrimitives.jsx';
+
+export function Navbar() {
+  const { user, isGuest, logout, switchDemoRole } = useAuth();
+  const { unreadCount } = useNotifications();
+  const { isLight, toggleTheme } = useTheme();
+  const { showToast } = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  const dashboardHome =
+    user.role === USER_ROLES.ADMIN
+      ? '/admin'
+      : user.role === USER_ROLES.ORGANIZER
+        ? '/organizer'
+        : user.role === USER_ROLES.ATTENDEE
+          ? '/attendee'
+          : '/login';
+
+  const navLinks = [
+    { label: 'Home', to: '/' },
+    { label: 'Events', to: '/events' },
+    { label: 'About', to: '/about' },
+    ...(!isGuest ? [{ label: 'Dashboard', to: dashboardHome }] : []),
+  ];
+
+  const activePresetKey = isGuest
+    ? 'guest'
+    : user.role === USER_ROLES.ORGANIZER && !user.organizerApproved
+      ? 'pending-organizer'
+      : user.role;
+
+  const handleRoleSwitch = async (preset) => {
+    const switched = await switchDemoRole(preset.key);
+    setMenuOpen(false);
+    showToast({
+      title: `Switched to ${preset.label}`,
+      description: preset.description,
+      type: 'info',
+    });
+    if (switched.role === USER_ROLES.ADMIN) navigate('/admin');
+    else if (switched.role === USER_ROLES.ORGANIZER) navigate('/organizer');
+    else if (switched.role === USER_ROLES.ATTENDEE) navigate('/attendee');
+    else navigate('/');
+  };
+
+  const notifTarget =
+    user.role === USER_ROLES.ATTENDEE ? '/attendee/notifications' : dashboardHome;
+
+  return (
+    <header className="navbar">
+      <div className="container navbar-inner">
+        {/* Zone 1: Brand Wordmark */}
+        <Link to="/" className="navbar-brand">
+          <span className="navbar-brand-mark" aria-hidden="true">
+            <span className="navbar-brand-mark-inner">CH</span>
+          </span>
+          <span>{BRAND.name}</span>
+        </Link>
+
+        {/* Zone 2: Primary Navigation Links */}
+        <nav className="navbar-links" aria-label="Primary navigation">
+          {navLinks.map((link) => {
+            const active =
+              link.to === '/'
+                ? location.pathname === '/'
+                : location.pathname.startsWith(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="navbar-link"
+                data-active={active}
+              >
+                <span>{link.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="navbar-active-indicator"
+                    className="navbar-link-indicator"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: Actions & Profile Menu */}
+        <div className="navbar-actions">
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={toggleTheme}
+            aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+          >
+            {isLight ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+          </button>
+
+          {!isGuest && (
+            <Link
+              to={notifTarget}
+              className="btn-icon notif-bell-btn"
+              aria-label={`Notifications (${unreadCount} unread)`}
+            >
+              <Bell size={18} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="notif-badge tabular-nums">{unreadCount}</span>
+              )}
+            </Link>
+          )}
+
+          <div className="profile-menu-wrap" ref={menuRef}>
+            <button
+              type="button"
+              className="profile-trigger"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <Avatar name={isGuest ? 'Guest' : user.name} size="sm" />
+              <span style={{ maxWidth: 118, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {isGuest ? 'Demo & Sign In' : user.name.split(' ')[0]}
+              </span>
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  className="profile-dropdown"
+                  role="menu"
+                  initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  {!isGuest && (
+                    <>
+                      <div style={{ padding: '6px 10px' }}>
+                        <div style={{ fontWeight: 700, fontSize: 'var(--text-label)' }}>
+                          {user.name}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 'var(--text-caption)',
+                            color: 'var(--text-secondary)',
+                          }}
+                        >
+                          {user.organization}
+                        </div>
+                      </div>
+                      <Link
+                        to={dashboardHome}
+                        className="dropdown-item"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        <span>Open Dashboard</span>
+                        <UserCheck size={15} aria-hidden="true" />
+                      </Link>
+                      <div className="dropdown-divider" />
+                    </>
+                  )}
+
+                  <div className="dropdown-section-label">Demo Role Switcher</div>
+                  {DEMO_PRESETS.map((preset) => {
+                    const selected = activePresetKey === preset.key;
+                    return (
+                      <button
+                        key={preset.key}
+                        type="button"
+                        role="menuitem"
+                        className="dropdown-item"
+                        data-selected={selected}
+                        onClick={() => handleRoleSwitch(preset)}
+                      >
+                        <div>
+                          <div style={{ fontSize: 'var(--text-label)', fontWeight: 600 }}>
+                            {preset.label}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: '0.72rem',
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            {preset.description}
+                          </div>
+                        </div>
+                        {selected && <Check size={15} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+
+                  <div className="dropdown-divider" />
+                  {isGuest ? (
+                    <div style={{ display: 'flex', gap: 8, paddingTop: 4 }}>
+                      <Link
+                        to="/login"
+                        className="btn btn-sm btn-primary"
+                        style={{ flex: 1 }}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Sign in
+                      </Link>
+                      <Link
+                        to="/signup"
+                        className="btn btn-sm btn-secondary"
+                        style={{ flex: 1 }}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        Sign up
+                      </Link>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      role="menuitem"
+                      onClick={() => {
+                        logout();
+                        setMenuOpen(false);
+                        navigate('/');
+                        showToast({ title: 'Signed out', type: 'info' });
+                      }}
+                    >
+                      <span>Sign out</span>
+                      <LogOut size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <button
+            type="button"
+            className="btn-icon navbar-mobile-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(true)}
+          >
+            <Menu size={19} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            className="mobile-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDrawerOpen(false);
+            }}
+          >
+            <motion.div
+              className="mobile-drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.22 }}
+              role="dialog"
+              aria-label="Mobile Navigation"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span className="navbar-brand">{BRAND.name}</span>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label="Close navigation menu"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <nav className="mobile-nav-list">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="mobile-nav-link"
+                    data-active={location.pathname === link.to}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                {isGuest && (
+                  <>
+                    <Link to="/login" className="mobile-nav-link">
+                      Sign in
+                    </Link>
+                    <Link to="/signup" className="mobile-nav-link">
+                      Create account
+                    </Link>
+                  </>
+                )}
+              </nav>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
