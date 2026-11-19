@@ -18,6 +18,7 @@ import { useNotifications } from '../../context/NotificationContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Avatar } from '../ui/BasicPrimitives.jsx';
+import { BrandLogo } from '../ui/BrandLogo.jsx';
 
 export function Navbar() {
   const { user, isGuest, logout, switchDemoRole } = useAuth();
@@ -89,11 +90,8 @@ export function Navbar() {
     <header className="navbar">
       <div className="container navbar-inner">
         {/* Zone 1: Brand Wordmark */}
-        <Link to="/" className="navbar-brand">
-          <span className="navbar-brand-mark" aria-hidden="true">
-            <span className="navbar-brand-mark-inner">CH</span>
-          </span>
-          <span>{BRAND.name}</span>
+        <Link to="/" className="navbar-brand" aria-label={`${BRAND.name} home`}>
+          <BrandLogo size="md" />
         </Link>
 
         {/* Zone 2: Primary Navigation Links */}
@@ -306,7 +304,9 @@ export function Navbar() {
               aria-label="Mobile Navigation"
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span className="navbar-brand">{BRAND.name}</span>
+                <Link to="/" className="navbar-brand" aria-label={`${BRAND.name} home`}>
+                  <BrandLogo size="sm" />
+                </Link>
                 <button
                   type="button"
                   className="btn-icon"

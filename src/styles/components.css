@@ -237,6 +237,68 @@
   letter-spacing: -0.02em;
 }
 
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-logo-emblem {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(var(--shadow-sm));
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-brand:hover .brand-logo-emblem {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.brand-logo-text-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand-logo-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.brand-logo--lg .brand-logo-wordmark {
+  font-size: 1.42rem;
+}
+
+.brand-logo--sm .brand-logo-wordmark {
+  font-size: 1.06rem;
+}
+
+.brand-logo-word-primary {
+  color: var(--text-main);
+}
+
+.brand-logo-word-accent {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-logo-tagline {
+  margin-top: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-secondary-text);
+}
+
 .navbar-links {
   display: flex;
   align-items: center;

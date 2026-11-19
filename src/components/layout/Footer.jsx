@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { BRAND } from '../../config/brand.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { BrandLogo } from '../ui/BrandLogo.jsx';
 
 export function Footer() {
   const { showToast } = useToast();
@@ -32,11 +33,8 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link to="/" className="navbar-brand" style={{ marginBottom: 12 }}>
-              <span className="navbar-brand-mark" aria-hidden="true">
-                <span className="navbar-brand-mark-inner">CH</span>
-              </span>
-              <span>{BRAND.name}</span>
+            <Link to="/" className="navbar-brand" style={{ marginBottom: 14 }} aria-label={`${BRAND.name} home`}>
+              <BrandLogo size="lg" showTagline tagline={`${BRAND.city} · Campus Events`} />
             </Link>
             <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)', maxWidth: '34ch' }}>
               Official campus event discovery, registration, and society operations portal for{' '}
