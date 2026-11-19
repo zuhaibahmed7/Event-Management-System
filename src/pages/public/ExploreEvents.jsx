@@ -6,6 +6,7 @@ import { api } from '../../services/api.js';
 import { CurvedPatterns, MeshGradient } from '../../components/backgrounds/PageBackgrounds.jsx';
 import { Footer } from '../../components/layout/Footer.jsx';
 import { CalendarView } from '../../components/ui/CalendarView.jsx';
+import { CampusMapSvg } from '../../components/ui/CampusMapSvg.jsx';
 import { EventCard } from '../../components/ui/EventCard.jsx';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { FilterPanel, Pagination, Tabs } from '../../components/ui/SearchFilterPagination.jsx';
@@ -15,14 +16,25 @@ const PAGE_SIZE = 10;
 const VIEW_TABS = [
   { key: 'grid', label: 'Grid View' },
   { key: 'calendar', label: 'Calendar View' },
+  { key: 'map', label: 'Campus Map' },
 ];
 
 export default function ExploreEvents({ embedded = false, eventBasePath = '/events' }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialView = searchParams.get('view');
   const [viewMode, setViewMode] = useState(
-    searchParams.get('view') === 'calendar' ? 'calendar' : 'grid'
+    initialView === 'calendar' ? 'calendar' : initialView === 'map' ? 'map' : 'grid'
   );
+
+  useEffect(() => {
+    const viewParam = searchParams.get('view');
+    if (viewParam === 'calendar' || viewParam === 'map') {
+      setViewMode(viewParam);
+    } else if (!embedded && !viewParam) {
+      setViewMode('grid');
+    }
+  }, [searchParams, embedded]);
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const debouncedQuery = useDebounce(query, 250);
   const [categoryId, setCategoryId] = useState(searchParams.get('category') || '');
@@ -136,6 +148,12 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
 
       {viewMode === 'calendar' ? (
         <CalendarView eventBasePath={eventBasePath} initialCategoryId={categoryId} />
+      ) : viewMode === 'map' ? (
+        <CampusMapSvg
+          eventBasePath={eventBasePath}
+          initialVenueId={venueId}
+          initialCategoryId={categoryId}
+        />
       ) : (
         <>
           <FilterPanel

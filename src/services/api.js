@@ -14,6 +14,7 @@ import {
   SEED_VENUES,
   SEED_WAITLIST,
 } from '../data/seedData.js';
+import { parseCheckInCode } from '../utils/qrCheckIn.js';
 
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
@@ -1097,10 +1098,102 @@ export const api = {
     store.registrations[idx] = {
       ...reg,
       attendance: attendanceStatus,
+      checkedInAt:
+        attendanceStatus === ATTENDANCE_STATUS.PRESENT ? reg.checkedInAt || new Date().toISOString() : undefined,
       updatedAt: new Date().toISOString(),
     };
     emitChange();
     return enrichRegistration(store.registrations[idx]);
+  },
+
+  async checkInByQrCode(organizerUser, eventId, rawCode) {
+    await delay();
+    if (!organizerUser) {
+      throw new Error('Organizer authentication required.');
+    }
+    const ev = store.events.find((e) => e.id === eventId);
+    if (!ev) throw new Error('Selected event not found.');
+    if (organizerUser.role !== USER_ROLES.ADMIN && ev.organizerId !== organizerUser.id) {
+      throw new Error('You do not have permission to check in attendees for this event.');
+    }
+
+    const parsed = parseCheckInCode(rawCode);
+    if (!parsed) {
+      throw new Error('Unrecognized QR payload or registration code. Expected a CampusHub pass or reference like R-0004.');
+    }
+
+    if (parsed.eventId && parsed.eventId !== eventId) {
+      const ticketEv = store.events.find((e) => e.id === parsed.eventId);
+      throw new Error(
+        `Wrong event pass: this QR code belongs to "${ticketEv ? ticketEv.title : parsed.eventId}", not "${ev.title}".`
+      );
+    }
+
+    const idx = store.registrations.findIndex((r) => {
+      if (r.eventId !== eventId) return false;
+      if (parsed.regId && r.id.toLowerCase() === parsed.regId.toLowerCase()) return true;
+      if (parsed.ref && r.reference.toUpperCase() === parsed.ref.toUpperCase()) return true;
+      return false;
+    });
+
+    if (idx === -1) {
+      const codeLabel = parsed.ref || parsed.regId;
+      throw new Error(`No registration matching "${codeLabel}" was found for "${ev.title}".`);
+    }
+
+    const reg = store.registrations[idx];
+    const attendee = store.users.find((u) => u.id === reg.userId);
+    const attendeeName = attendee ? attendee.name : 'Attendee';
+
+    if (reg.status !== REG_STATUS.APPROVED) {
+      throw new Error(
+        `Cannot check in ${attendeeName} (${reg.reference}): registration status is ${reg.status} (must be Approved).`
+      );
+    }
+
+    if (!hasEventStarted(ev)) {
+      throw new Error(
+        `Check-in opens once "${ev.title}" starts (${ev.date} at ${ev.startTime}).`
+      );
+    }
+
+    if (reg.attendance === ATTENDANCE_STATUS.PRESENT) {
+      return {
+        registration: enrichRegistration(reg),
+        alreadyCheckedIn: true,
+      };
+    }
+
+    const nowIso = new Date().toISOString();
+    store.registrations[idx] = {
+      ...reg,
+      attendance: ATTENDANCE_STATUS.PRESENT,
+      checkedInAt: nowIso,
+      checkedInBy: organizerUser.name,
+      updatedAt: nowIso,
+    };
+
+    pushNotification({
+      userId: reg.userId,
+      title: 'Checked in at venue',
+      message: `Your attendance for "${ev.title}" (${reg.reference}) was recorded via QR check-in.`,
+      type: 'success',
+      link: `/attendee/registrations/${reg.id}`,
+    });
+
+    pushAudit({
+      actorName: organizerUser.name,
+      actorRole: organizerUser.role === USER_ROLES.ADMIN ? 'Admin' : 'Organizer',
+      action: 'QR Check-In',
+      target: `${reg.reference} (${attendeeName})`,
+      details: `Marked Present at "${ev.title}" via QR pass scan.`,
+    });
+
+    emitChange();
+    return {
+      registration: enrichRegistration(store.registrations[idx]),
+      alreadyCheckedIn: false,
+    };
   },
 
   async generateParticipantCsv(eventId) {

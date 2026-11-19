@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Download,
   Edit3,
+  QrCode,
   Send,
   UserCheck,
   UserX,
@@ -23,6 +24,7 @@ import { EventBanner } from '../../components/ui/EventCard.jsx';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { FormInput } from '../../components/ui/FormControls.jsx';
 import { ConfirmationDialog, Modal } from '../../components/ui/Overlays.jsx';
+import { QrCheckInScanner } from '../../components/ui/QrCheckInScanner.jsx';
 import { Tabs } from '../../components/ui/SearchFilterPagination.jsx';
 import { SocialShare } from '../../components/ui/SocialShare.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
@@ -364,6 +366,14 @@ export default function OrganizerEventDetail() {
                       <span>Edit Details</span>
                     </Link>
                   )}
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setTab('qr-checkin')}
+                  >
+                    <QrCode size={15} aria-hidden="true" />
+                    <span>QR Check-In</span>
+                  </button>
                   <button type="button" className="btn btn-secondary" onClick={handleExportCsv}>
                     <Download size={15} aria-hidden="true" />
                     <span>Export CSV</span>
@@ -400,6 +410,7 @@ export default function OrganizerEventDetail() {
                   { key: 'registrations', label: `Registrations (${regs.length})` },
                   { key: 'waitlist', label: `Waitlist (${waitlist.length})` },
                   { key: 'attendance', label: `Attendance (${approvedRegs.length})` },
+                  { key: 'qr-checkin', label: 'QR Check-In' },
                 ]}
                 activeKey={tab}
                 onChange={setTab}
@@ -428,6 +439,19 @@ export default function OrganizerEventDetail() {
                   emptyDescription="Students who join the queue after this event reaches seat capacity will appear here."
                 />
               </div>
+            ) : tab === 'qr-checkin' ? (
+              <QrCheckInScanner
+                event={event}
+                organizerUser={user}
+                onCheckedIn={(reg) => {
+                  showToast({
+                    title: `Checked in ${reg.reference}`,
+                    description: `${reg.user?.name} marked Present.`,
+                    type: 'success',
+                  });
+                  loadData(true);
+                }}
+              />
             ) : (
               <div className="stack-v" style={{ gap: 14 }}>
                 {!event.hasStarted && (

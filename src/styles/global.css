@@ -19,7 +19,9 @@ body {
   padding: 0;
   font-family: var(--font-sans);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: 1.62;
+  letter-spacing: -0.005em;
+  text-rendering: optimizeLegibility;
   background-color: var(--bg-base);
   color: var(--text-main);
   overflow-x: hidden;
@@ -64,6 +66,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  letter-spacing: -0.005em;
 }
 
 button {
@@ -90,10 +93,47 @@ blockquote {
 h1,
 h2,
 h3,
-h4 {
-  letter-spacing: -0.02em;
-  line-height: 1.18;
+h4,
+.page-title,
+.section-title,
+.hero-headline,
+.event-card-title,
+.dashboard-card-title,
+.stat-card-value,
+.modal-title,
+.calendar-month-title,
+.footer-heading,
+.brand-logo-wordmark {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
   text-wrap: balance;
+}
+
+h1,
+h2,
+.page-title,
+.section-title,
+.hero-headline,
+.stat-card-value {
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+}
+
+h3,
+h4,
+.event-card-title,
+.dashboard-card-title,
+.modal-title,
+.calendar-month-title,
+.footer-heading {
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+}
+
+.section-kicker,
+.sidebar-role-title,
+.dropdown-section-label {
+  font-family: var(--font-mono);
 }
 
 /* Focus visibility for full keyboard navigation */

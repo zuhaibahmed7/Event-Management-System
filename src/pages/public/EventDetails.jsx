@@ -7,6 +7,7 @@ import {
   Clock,
   Info,
   MapPin,
+  QrCode,
   ShieldAlert,
   Ticket,
   Users,
@@ -21,7 +22,8 @@ import { Footer } from '../../components/layout/Footer.jsx';
 import { Breadcrumbs, ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { EventBanner } from '../../components/ui/EventCard.jsx';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
-import { ConfirmationDialog } from '../../components/ui/Overlays.jsx';
+import { ConfirmationDialog, Modal } from '../../components/ui/Overlays.jsx';
+import { QrCheckInPass } from '../../components/ui/QrCheckInPass.jsx';
 import { RemindMeControl } from '../../components/ui/RemindMeControl.jsx';
 import { SocialShare } from '../../components/ui/SocialShare.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
@@ -40,6 +42,7 @@ export default function EventDetails() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   const loadData = useCallback(async (silent = false) => {
     if (!silent) {
@@ -265,6 +268,16 @@ export default function EventDetails() {
             </div>
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {!isPending && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setQrModalOpen(true)}
+                >
+                  <QrCode size={15} aria-hidden="true" />
+                  <span>Show QR Pass</span>
+                </button>
+              )}
               <Link to={`/attendee/registrations/${userReg.id}`} className="btn btn-secondary">
                 Registration details
               </Link>
@@ -493,6 +506,18 @@ export default function EventDetails() {
                           <div style={{ fontSize: 'var(--text-label)', color: 'var(--text-secondary)' }}>
                             {event.venueBuilding} · Room cap {event.venueCapacity}
                           </div>
+                          <Link
+                            to={`/events?view=map&venue=${event.venueId}`}
+                            style={{
+                              display: 'inline-block',
+                              marginTop: 4,
+                              fontSize: 'var(--text-caption)',
+                              fontWeight: 700,
+                              color: 'var(--accent-secondary-text)',
+                            }}
+                          >
+                            View on campus map →
+                          </Link>
                         </div>
                       </div>
 
@@ -576,6 +601,15 @@ export default function EventDetails() {
         confirmLabel="Yes, cancel seat"
         cancelLabel="Keep registration"
       />
+
+      <Modal
+        open={qrModalOpen}
+        onClose={() => setQrModalOpen(false)}
+        title="Event Check-In Pass"
+        subtitle={event ? `${event.title} · Present this QR code at entry.` : ''}
+      >
+        {userReg && <QrCheckInPass registration={userReg} />}
+      </Modal>
 
       <Footer />
     </>

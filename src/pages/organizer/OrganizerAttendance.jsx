@@ -1,32 +1,39 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock, Download, UserCheck, UserX, Users } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Clock, Download, QrCode, UserCheck, UserX, Users } from 'lucide-react';
 import { ATTENDANCE_STATUS, REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { api } from '../../services/api.js';
+import { api, subscribeStore } from '../../services/api.js';
 import { downloadCsvFile, formatDate, formatTimeRange } from '../../utils/formatters.js';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
 import { StatCard } from '../../components/ui/DashboardCards.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { SelectField } from '../../components/ui/FormControls.jsx';
+import { QrCheckInScanner } from '../../components/ui/QrCheckInScanner.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 
 export default function OrganizerAttendance() {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
+  const initialEventId = searchParams.get('eventId') || '';
 
   const [events, setEvents] = useState([]);
-  const [selectedEventId, setSelectedEventId] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState(initialEventId);
   const [regs, setRegs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [scannerOpen, setScannerOpen] = useState(true);
 
   const loadEventsAndRegs = useCallback(
-    async (eventIdOverride) => {
-      setLoading(true);
-      setError('');
+    async (eventIdOverride, silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
+      }
       try {
         const evList = await api.getOrganizerEvents(user.id);
         setEvents(evList);
@@ -44,17 +51,27 @@ export default function OrganizerAttendance() {
           setRegs([]);
         }
       } catch (err) {
-        setError(err.message);
+        if (!silent) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     },
     [user.id, selectedEventId]
   );
 
   useEffect(() => {
-    loadEventsAndRegs();
-  }, [user.id]);
+    loadEventsAndRegs(initialEventId);
+  }, [user.id, initialEventId]);
+
+  useEffect(() => {
+    return subscribeStore(() => {
+      if (selectedEventId) {
+        api.getEventRegistrations(selectedEventId).then((list) => {
+          setRegs(list.filter((r) => r.status === REG_STATUS.APPROVED));
+        });
+      }
+    });
+  }, [selectedEventId]);
 
   const handleSelectEvent = async (nextId) => {
     setSelectedEventId(nextId);
@@ -169,16 +186,26 @@ export default function OrganizerAttendance() {
       <div className="stack-v">
         <div className="page-header" style={{ marginBottom: 0 }}>
           <div>
-            <h1 className="page-title">Attendance Tracking</h1>
+            <h1 className="page-title">Attendance & QR Check-In</h1>
             <p className="page-subtitle">
-              Mark Present or Absent for Approved attendees once the event start time is reached.
+              Scan attendee QR passes or mark Present/Absent once the event start time is reached.
             </p>
           </div>
           {selectedEvent && (
-            <button type="button" className="btn btn-primary" onClick={handleExportCsv}>
-              <Download size={16} aria-hidden="true" />
-              <span>Export Participant CSV</span>
-            </button>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={`btn ${scannerOpen ? 'btn-secondary' : 'btn-primary'}`}
+                onClick={() => setScannerOpen((open) => !open)}
+              >
+                <QrCode size={16} aria-hidden="true" />
+                <span>{scannerOpen ? 'Hide QR Scanner' : 'Open QR Scanner'}</span>
+              </button>
+              <button type="button" className="btn btn-primary" onClick={handleExportCsv}>
+                <Download size={16} aria-hidden="true" />
+                <span>Export Participant CSV</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -194,7 +221,22 @@ export default function OrganizerAttendance() {
           />
         </div>
 
-        {selectedEvent && !selectedEvent.hasStarted && (
+        {selectedEvent && scannerOpen && (
+          <QrCheckInScanner
+            event={selectedEvent}
+            organizerUser={user}
+            onCheckedIn={(reg) => {
+              showToast({
+                title: `Checked in ${reg.reference}`,
+                description: `${reg.user?.name} marked Present.`,
+                type: 'success',
+              });
+              loadEventsAndRegs(selectedEventId, true);
+            }}
+          />
+        )}
+
+        {selectedEvent && !scannerOpen && !selectedEvent.hasStarted && (
           <div className="alert-banner alert-banner--warning">
             <Clock size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
             <div>

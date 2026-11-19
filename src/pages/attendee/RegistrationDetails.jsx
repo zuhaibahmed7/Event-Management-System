@@ -4,11 +4,12 @@ import { ArrowLeft, Calendar, MapPin, ShieldAlert, Ticket, XCircle } from 'lucid
 import { REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { api } from '../../services/api.js';
+import { api, subscribeStore } from '../../services/api.js';
 import { formatDate, formatDateTime, formatTimeRange } from '../../utils/formatters.js';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { ConfirmationDialog } from '../../components/ui/Overlays.jsx';
+import { QrCheckInPass } from '../../components/ui/QrCheckInPass.jsx';
 import { RemindMeControl } from '../../components/ui/RemindMeControl.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 
@@ -23,25 +24,37 @@ export default function RegistrationDetails() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
-  const loadReg = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await api.getRegistrationById(id);
-      if (!data) {
-        setError('Registration record not found.');
-        return;
+  const loadReg = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
       }
-      setReg(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+      try {
+        const data = await api.getRegistrationById(id);
+        if (!data) {
+          setError('Registration record not found.');
+          return;
+        }
+        setReg(data);
+      } catch (err) {
+        if (!silent) {
+          setError(err.message);
+        }
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
-    loadReg();
+    loadReg(false);
+    return subscribeStore(() => {
+      loadReg(true);
+    });
   }, [loadReg]);
 
   const handleCancel = async () => {
@@ -185,6 +198,8 @@ export default function RegistrationDetails() {
                   </span>
                 </div>
               )}
+
+            <QrCheckInPass registration={reg} />
 
             <RemindMeControl event={reg.event} registration={reg} variant="card" />
 

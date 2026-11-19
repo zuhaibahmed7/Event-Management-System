@@ -16,6 +16,7 @@ import {
   MapPin,
   Mic2,
   Palette,
+  Quote,
   Search,
   Sparkles,
   Ticket,
@@ -36,6 +37,7 @@ import { EventCard } from '../../components/ui/EventCard.jsx';
 import { LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { Tabs } from '../../components/ui/SearchFilterPagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
+import { CampusMapSvg } from '../../components/ui/CampusMapSvg.jsx';
 
 const HeroScene3D = lazy(() => import('../../components/backgrounds/HeroScene3D.jsx'));
 
@@ -111,7 +113,58 @@ const FEATURE_TABS = [
     ctaLabel: 'Open Organizer Studio',
     ctaTo: '/organizer',
   },
+  {
+    key: 'admins',
+    label: 'For Admins',
+    heading: 'Govern campus venues, organizer approvals, and audit trails cleanly',
+    points: [
+      'Review pending society & faculty organizer requests before events go live.',
+      'Manage venue capacities and category taxonomies from one control table.',
+      'Prevent overlapping bookings in auditoriums and labs automatically.',
+      'Inspect system-wide activity logs and attendance ratios in real time.',
+    ],
+    ctaLabel: 'Explore Admin Console',
+    ctaTo: '/admin',
+  },
 ];
+
+const AUDIENCE_PREVIEWS = {
+  attendees: {
+    title: 'Live Ticket Preview',
+    status: 'Approved',
+    detail: 'Reference R-0002 · Full-Stack Web Systems Hands-On Workshop · Computer Lab B-204',
+    value: 3,
+    max: 4,
+    progressLabel: 'Seat allocation',
+  },
+  organizers: {
+    title: 'Live Clash & Capacity Guard',
+    status: 'Published',
+    detail: 'Main Auditorium (Cap: 450) · Seat limit 320 validated · Zero overlapping Published events',
+    value: 320,
+    max: 450,
+    progressLabel: 'Venue capacity utilized',
+  },
+  admins: {
+    title: 'Governance & Approval Queue',
+    status: 'Pending',
+    detail: '2 organizer requests awaiting review · 6 campus venues synchronized · 100% audit coverage',
+    value: 14,
+    max: 16,
+    progressLabel: 'Verified semester schedule readiness',
+  },
+};
+
+function getMonthDay(dateStr) {
+  const parts = String(dateStr || '').split('-');
+  if (parts.length !== 3) return { month: 'TBD', day: '--' };
+  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (Number.isNaN(date.getTime())) return { month: 'TBD', day: '--' };
+  return {
+    month: date.toLocaleString('en-US', { month: 'short' }),
+    day: String(date.getDate()).padStart(2, '0'),
+  };
+}
 
 export default function Landing() {
   const { reduced } = useMotionPreference();
@@ -265,7 +318,10 @@ export default function Landing() {
               }
             >
               <p className="hero-kicker">
-                {BRAND.university} · {BRAND.city}
+                <span className="hero-kicker-dot" aria-hidden="true" />
+                <span>
+                  {BRAND.university} · {BRAND.city}
+                </span>
               </p>
               <h1 className="hero-headline">
                 {headlineWords.map((word, idx) => (
@@ -356,6 +412,21 @@ export default function Landing() {
                   Find
                 </button>
               </form>
+
+              <div className="hero-trust-row">
+                <span className="hero-trust-item">
+                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
+                  <span>Instant seat confirmation</span>
+                </span>
+                <span className="hero-trust-item">
+                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
+                  <span>Automated venue clash guard</span>
+                </span>
+                <span className="hero-trust-item">
+                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
+                  <span>Smart waitlist & reminders</span>
+                </span>
+              </div>
             </motion.div>
 
             {/* Floating Live Preview Card Cluster */}
@@ -365,11 +436,18 @@ export default function Landing() {
                 reduced
                   ? undefined
                   : {
-                      transform: `translate3d(${-pointerShift.x * 0.65}px, ${-pointerShift.y * 0.65}px, 0)`,
+                      transform: `translate3d(${-pointerShift.x * 0.65}px, ${pointerShift.y * 0.65}px, 0)`,
                       transition: 'transform 0.22s ease-out',
                     }
               }
             >
+              <div className="hero-cluster-label">
+                <span>Upcoming Live Preview</span>
+                <Link to="/events?view=calendar" style={{ color: 'var(--accent-highlight)' }}>
+                  Calendar →
+                </Link>
+              </div>
+
               {previewCluster.map((ev, idx) => (
                 <motion.div
                   key={ev.id}
@@ -410,7 +488,10 @@ export default function Landing() {
                     >
                       {ev.categoryName} · {formatShortDate(ev.date)}
                     </span>
-                    <StatusBadge status={ev.status} />
+                    <StatusBadge
+                      status={ev.isFull ? 'Warning' : ev.status}
+                      label={ev.isFull ? 'Full · Waitlist' : ev.status}
+                    />
                   </div>
                   <Link
                     to={`/events/${ev.id}`}
@@ -481,6 +562,7 @@ export default function Landing() {
         <div className="container">
           <div className="section-header">
             <div>
+              <span className="section-kicker">Curated Highlights</span>
               <h2 className="section-title">Featured Campus Events</h2>
               <p className="section-subtitle">
                 Curated summits, technical workshops, and inter-university competitions open for registration.
@@ -523,10 +605,11 @@ export default function Landing() {
       {/* =========================================================
           4. BENTO CATEGORIES GRID
          ========================================================= */}
-      <motion.section className="landing-section" {...(reduced ? {} : fadeUpViewport)}>
+      <motion.section className="landing-section landing-section--banded" {...(reduced ? {} : fadeUpViewport)}>
         <div className="container">
           <div className="section-header">
             <div>
+              <span className="section-kicker">Disciplines & Clubs</span>
               <h2 className="section-title">Browse by Category</h2>
               <p className="section-subtitle">
                 Jump directly into the sessions that match your academic or co-curricular interests.
@@ -580,83 +663,116 @@ export default function Landing() {
         <div className="container">
           <div className="section-header">
             <div>
+              <span className="section-kicker">This Week on Campus</span>
               <h2 className="section-title">Upcoming Schedule</h2>
               <p className="section-subtitle">
                 Soonest published sessions across campus with one-click seat reservation.
               </p>
             </div>
-            <Link to="/events" className="btn btn-ghost">
-              Full schedule
-            </Link>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link to="/events?view=calendar" className="btn btn-secondary">
+                <Calendar size={16} aria-hidden="true" />
+                <span>Calendar view</span>
+              </Link>
+              <Link to="/events" className="btn btn-ghost">
+                Full schedule
+              </Link>
+            </div>
           </div>
 
           <div className="stack-v" style={{ gap: 14 }}>
-            {upcomingList.map((ev) => (
-              <div
-                key={ev.id}
-                className="card"
-                style={{
-                  padding: '18px 22px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 18,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div style={{ minWidth: 220, flex: 1 }}>
-                  <div className="event-card-meta-line" style={{ marginBottom: 4 }}>
-                    <span>{ev.categoryName}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{formatShortDate(ev.date)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{formatTimeRange(ev.startTime, ev.endTime)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{ev.venueName}</span>
+            {upcomingList.map((ev) => {
+              const { month, day } = getMonthDay(ev.date);
+              return (
+                <div key={ev.id} className="card schedule-row">
+                  <div className="schedule-main">
+                    <div className="schedule-date-badge" aria-hidden="true">
+                      <span className="schedule-date-month">{month}</span>
+                      <span className="schedule-date-day">{day}</span>
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="event-card-meta-line" style={{ marginBottom: 4 }}>
+                        <span>{ev.categoryName}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{formatTimeRange(ev.startTime, ev.endTime)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{ev.venueName}</span>
+                      </div>
+                      <Link
+                        to={`/events/${ev.id}`}
+                        style={{ fontSize: 'var(--text-h4)', fontWeight: 700 }}
+                      >
+                        {ev.title}
+                      </Link>
+                    </div>
                   </div>
-                  <Link
-                    to={`/events/${ev.id}`}
-                    style={{ fontSize: 'var(--text-h4)', fontWeight: 700 }}
-                  >
-                    {ev.title}
-                  </Link>
-                </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                  <span
-                    className="tabular-nums"
-                    style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}
-                  >
-                    {ev.seatsRemaining} / {ev.seatLimit} seats left
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    disabled={ev.isFull || registeringId === ev.id}
-                    onClick={() => handleQuickRegister(ev)}
-                  >
-                    {registeringId === ev.id
-                      ? 'Submitting...'
-                      : ev.isFull
-                        ? 'Full'
-                        : isGuest
-                          ? 'Sign in to register'
-                          : 'Quick register'}
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <span
+                      className="tabular-nums"
+                      style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}
+                    >
+                      {ev.isFull
+                        ? `${ev.waitlistCount || 0} on waitlist`
+                        : `${ev.seatsRemaining} / ${ev.seatLimit} seats left`}
+                    </span>
+                    {ev.isFull ? (
+                      <Link to={`/events/${ev.id}`} className="btn btn-sm btn-secondary">
+                        Join waitlist
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        disabled={registeringId === ev.id}
+                        onClick={() => handleQuickRegister(ev)}
+                      >
+                        {registeringId === ev.id
+                          ? 'Submitting...'
+                          : isGuest
+                            ? 'Sign in to register'
+                            : 'Quick register'}
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </motion.section>
 
       {/* =========================================================
-          6. HOW IT WORKS (4 Steps + Scroll-Drawn Line)
+          6. INTERACTIVE CAMPUS MAP
+         ========================================================= */}
+      <motion.section className="landing-section landing-section--banded" {...(reduced ? {} : fadeUpViewport)}>
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <span className="section-kicker">Campus Venues</span>
+              <h2 className="section-title">Interactive Campus Map</h2>
+              <p className="section-subtitle">
+                Click any venue pin on the schematic to inspect building capacity and live events happening there.
+              </p>
+            </div>
+            <Link to="/events?view=map" className="btn btn-secondary">
+              <MapPin size={16} aria-hidden="true" />
+              <span>Open full map explorer</span>
+            </Link>
+          </div>
+
+          <CampusMapSvg compact />
+        </div>
+      </motion.section>
+
+      {/* =========================================================
+          7. HOW IT WORKS (4 Steps + Scroll-Drawn Line)
          ========================================================= */}
       <section ref={howRef} className="landing-section">
         <div className="container">
           <div className="section-header">
             <div>
+              <span className="section-kicker">Four-Step Workflow</span>
               <h2 className="section-title">How CampusHub Works</h2>
               <p className="section-subtitle">
                 From browsing society announcements to verified attendance records in four clear steps.
@@ -747,7 +863,10 @@ export default function Landing() {
                 marginBottom: 28,
               }}
             >
-              <h2 className="section-title">Built for Every Role on Campus</h2>
+              <div>
+                <span className="section-kicker">Campus Portals</span>
+                <h2 className="section-title">Built for Every Role on Campus</h2>
+              </div>
               <Tabs
                 tabs={FEATURE_TABS.map((t) => ({ key: t.key, label: t.label }))}
                 activeKey={audienceTab}
@@ -791,7 +910,7 @@ export default function Landing() {
                       >
                         <CheckCircle2
                           size={18}
-                          style={{ color: 'var(--status-success)', flexShrink: 0, marginTop: 3 }}
+                          style={{ color: 'var(--status-success-text)', flexShrink: 0, marginTop: 3 }}
                           aria-hidden="true"
                         />
                         <span>{pt}</span>
@@ -806,42 +925,37 @@ export default function Landing() {
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    background: 'var(--bg-secondary)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 'var(--radius-xl)',
-                    padding: 'var(--space-6)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 14,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 700, fontSize: 'var(--text-label)' }}>
-                      {activeAudience.key === 'attendees'
-                        ? 'Live Ticket Preview'
-                        : 'Live Clash & Capacity Guard'}
-                    </span>
-                    <StatusBadge
-                      status={activeAudience.key === 'attendees' ? 'Approved' : 'Published'}
-                    />
-                  </div>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)' }}>
-                    {activeAudience.key === 'attendees'
-                      ? 'Reference R-0002 · Full-Stack Web Systems Hands-On Workshop · Computer Lab B-204'
-                      : 'Main Auditorium (Cap: 450) · Seat limit 320 validated · Zero overlapping Published events'}
-                  </p>
-                  <ProgressBar
-                    value={activeAudience.key === 'attendees' ? 3 : 320}
-                    max={activeAudience.key === 'attendees' ? 4 : 450}
-                    label={
-                      activeAudience.key === 'attendees'
-                        ? 'Seat allocation'
-                        : 'Venue capacity utilized'
-                    }
-                  />
-                </div>
+                {(() => {
+                  const preview = AUDIENCE_PREVIEWS[activeAudience.key] || AUDIENCE_PREVIEWS.attendees;
+                  return (
+                    <div
+                      style={{
+                        background: 'var(--bg-secondary)',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: 'var(--radius-xl)',
+                        padding: 'var(--space-6)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 14,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontWeight: 700, fontSize: 'var(--text-label)' }}>
+                          {preview.title}
+                        </span>
+                        <StatusBadge status={preview.status} />
+                      </div>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)' }}>
+                        {preview.detail}
+                      </p>
+                      <ProgressBar
+                        value={preview.value}
+                        max={preview.max}
+                        label={preview.progressLabel}
+                      />
+                    </div>
+                  );
+                })()}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -856,7 +970,8 @@ export default function Landing() {
           <div className="marquee-track">
             {[...SOCIETIES_MARQUEE, ...SOCIETIES_MARQUEE].map((name, i) => (
               <span key={`${name}-${i}`} className="marquee-item">
-                {name}
+                <span>{name}</span>
+                <span className="marquee-dot" aria-hidden="true" />
               </span>
             ))}
           </div>
@@ -874,28 +989,47 @@ export default function Landing() {
                 flexWrap: 'wrap',
               }}
             >
-              <h2 className="section-title" style={{ fontSize: 'var(--text-h3)' }}>
-                From Campus Organizers & Students
-              </h2>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Previous testimonial"
-                  onClick={() =>
-                    setTestimonialIdx((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)
-                  }
-                >
-                  <ArrowLeft size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Next testimonial"
-                  onClick={() => setTestimonialIdx((i) => (i + 1) % TESTIMONIALS.length)}
-                >
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
+              <div>
+                <span className="section-kicker">Voices from Campus</span>
+                <h2 className="section-title" style={{ fontSize: 'var(--text-h3)' }}>
+                  From Campus Organizers & Students
+                </h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div className="testimonial-dots" role="tablist" aria-label="Select testimonial">
+                  {TESTIMONIALS.map((item, idx) => (
+                    <button
+                      key={item.name}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === testimonialIdx}
+                      aria-label={`Testimonial from ${item.name}`}
+                      className="testimonial-dot"
+                      data-active={idx === testimonialIdx}
+                      onClick={() => setTestimonialIdx(idx)}
+                    />
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label="Previous testimonial"
+                    onClick={() =>
+                      setTestimonialIdx((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)
+                    }
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label="Next testimonial"
+                    onClick={() => setTestimonialIdx((i) => (i + 1) % TESTIMONIALS.length)}
+                  >
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -906,11 +1040,10 @@ export default function Landing() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={reduced ? undefined : { opacity: 0, x: -14 }}
                 transition={{ duration: 0.24 }}
-                style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
               >
-                <p style={{ fontSize: 'clamp(1.05rem, 1.5vw, 1.25rem)', lineHeight: 1.55 }}>
-                  “{currentTestimonial.quote}”
-                </p>
+                <Quote size={24} style={{ color: 'var(--accent-primary)', opacity: 0.75 }} aria-hidden="true" />
+                <p className="testimonial-quote">“{currentTestimonial.quote}”</p>
                 <footer
                   style={{
                     display: 'flex',
@@ -919,13 +1052,15 @@ export default function Landing() {
                     gap: 12,
                     color: 'var(--text-secondary)',
                     fontSize: 'var(--text-label)',
+                    paddingTop: 12,
+                    borderTop: '1px solid var(--border-subtle)',
                   }}
                 >
                   <div>
                     <strong style={{ color: 'var(--text-main)' }}>{currentTestimonial.name}</strong>{' '}
                     · {currentTestimonial.role}
                   </div>
-                  <span style={{ color: 'var(--status-success)', fontWeight: 600 }}>
+                  <span style={{ color: 'var(--status-success-text)', fontWeight: 600 }}>
                     {currentTestimonial.outcome}
                   </span>
                 </footer>

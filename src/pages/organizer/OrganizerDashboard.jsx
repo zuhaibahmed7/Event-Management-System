@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   CheckSquare,
   Clock,
+  QrCode,
   Users,
 } from 'lucide-react';
 import { ATTENDANCE_STATUS, EVENT_STATUS, REG_STATUS } from '../../config/brand.js';
@@ -65,6 +66,10 @@ export default function OrganizerDashboard() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link to="/organizer/attendance" className="btn btn-secondary">
+              <QrCode size={16} aria-hidden="true" />
+              <span>QR Check-In</span>
+            </Link>
             <Link to="/organizer/registrations" className="btn btn-secondary">
               <CheckSquare size={16} aria-hidden="true" />
               <span>Review Queue ({pendingRegs.length})</span>
