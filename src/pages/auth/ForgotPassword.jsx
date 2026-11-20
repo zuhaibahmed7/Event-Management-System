@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../services/api.js';
 import { AuthScene3D } from '../../components/backgrounds/AuthScene3D.jsx';
@@ -66,6 +66,7 @@ export default function ForgotPassword() {
 
           {error && (
             <div className="alert-banner alert-banner--error" role="alert" style={{ marginBottom: 16 }}>
+              <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}

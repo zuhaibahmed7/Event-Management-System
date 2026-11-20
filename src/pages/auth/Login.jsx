@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, LogIn } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Calendar,
+  Clock,
+  GraduationCap,
+  LogIn,
+  ShieldCheck,
+} from 'lucide-react';
 import { BRAND, USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -95,6 +103,7 @@ export default function Login() {
 
           {error && (
             <div className="alert-banner alert-banner--error" role="alert" style={{ marginBottom: 16 }}>
+              <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}
@@ -156,28 +165,32 @@ export default function Login() {
                 className="btn btn-sm btn-secondary"
                 onClick={() => handleQuickDemo('attendee')}
               >
-                Attendee
+                <GraduationCap size={14} aria-hidden="true" />
+                <span>Attendee</span>
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={() => handleQuickDemo('organizer')}
               >
-                Organizer
+                <Calendar size={14} aria-hidden="true" />
+                <span>Organizer</span>
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={() => handleQuickDemo('pending-organizer')}
               >
-                Pending Org
+                <Clock size={14} aria-hidden="true" />
+                <span>Pending Org</span>
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-secondary"
                 onClick={() => handleQuickDemo('admin')}
               >
-                Admin
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>Admin</span>
               </button>
             </div>
           </div>

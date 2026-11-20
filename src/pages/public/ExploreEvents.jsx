@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarX } from 'lucide-react';
+import { Calendar, CalendarX, LayoutGrid, MapPin, RotateCcw } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { api } from '../../services/api.js';
 import { CurvedPatterns, MeshGradient } from '../../components/backgrounds/PageBackgrounds.jsx';
@@ -14,9 +14,9 @@ import { FilterPanel, Pagination, Tabs } from '../../components/ui/SearchFilterP
 const PAGE_SIZE = 10;
 
 const VIEW_TABS = [
-  { key: 'grid', label: 'Grid View' },
-  { key: 'calendar', label: 'Calendar View' },
-  { key: 'map', label: 'Campus Map' },
+  { key: 'grid', label: 'Grid View', icon: LayoutGrid },
+  { key: 'calendar', label: 'Calendar View', icon: Calendar },
+  { key: 'map', label: 'Campus Map', icon: MapPin },
 ];
 
 export default function ExploreEvents({ embedded = false, eventBasePath = '/events' }) {
@@ -223,7 +223,8 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
               description="Clear one or more active filters to view all published campus events."
               action={
                 <button type="button" className="btn btn-primary" onClick={handleReset}>
-                  Reset all filters
+                  <RotateCcw size={15} aria-hidden="true" />
+                  <span>Reset all filters</span>
                 </button>
               }
             />

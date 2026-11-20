@@ -12,6 +12,7 @@ import {
   Home,
   Info,
   LayoutDashboard,
+  LogIn,
   LogOut,
   MapPin,
   Menu,
@@ -19,6 +20,7 @@ import {
   ShieldCheck,
   Sun,
   UserCheck,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { BRAND, DEMO_PRESETS, USER_ROLES } from '../../config/brand.js';
@@ -427,10 +429,12 @@ export function Navbar() {
                 {isGuest && (
                   <>
                     <Link to="/login" className="mobile-nav-link">
-                      Sign in
+                      <LogIn size={16} aria-hidden="true" />
+                      <span>Sign in</span>
                     </Link>
                     <Link to="/signup" className="mobile-nav-link">
-                      Create account
+                      <UserPlus size={16} aria-hidden="true" />
+                      <span>Create account</span>
                     </Link>
                   </>
                 )}

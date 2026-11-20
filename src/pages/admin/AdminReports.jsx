@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { CalendarDays, Ticket, UserCheck, Users } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { api } from '../../services/api.js';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
@@ -77,10 +78,10 @@ export default function AdminReports() {
         ) : (
           <>
             <div className="grid-stats">
-              <StatCard label="Total Events" value={reports.totals.events} />
-              <StatCard label="Total Registrations" value={reports.totals.registrations} />
-              <StatCard label="Verified Present" value={reports.totals.presentCount} />
-              <StatCard label="Active Users" value={reports.totals.activeUsers} />
+              <StatCard label="Total Events" value={reports.totals.events} icon={CalendarDays} />
+              <StatCard label="Total Registrations" value={reports.totals.registrations} icon={Ticket} />
+              <StatCard label="Verified Present" value={reports.totals.presentCount} icon={UserCheck} />
+              <StatCard label="Active Users" value={reports.totals.activeUsers} icon={Users} />
             </div>
 
             <div className="grid-2">

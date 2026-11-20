@@ -4,11 +4,14 @@ import {
   ArrowLeft,
   Ban,
   CheckCircle2,
+  Clock,
   Download,
   Edit3,
+  Info,
   QrCode,
   Send,
   UserCheck,
+  Users,
   UserX,
   XCircle,
 } from 'lucide-react';
@@ -407,10 +410,10 @@ export default function OrganizerEventDetail() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
               <Tabs
                 tabs={[
-                  { key: 'registrations', label: `Registrations (${regs.length})` },
-                  { key: 'waitlist', label: `Waitlist (${waitlist.length})` },
-                  { key: 'attendance', label: `Attendance (${approvedRegs.length})` },
-                  { key: 'qr-checkin', label: 'QR Check-In' },
+                  { key: 'registrations', label: `Registrations (${regs.length})`, icon: Users },
+                  { key: 'waitlist', label: `Waitlist (${waitlist.length})`, icon: Clock },
+                  { key: 'attendance', label: `Attendance (${approvedRegs.length})`, icon: UserCheck },
+                  { key: 'qr-checkin', label: 'QR Check-In', icon: QrCode },
                 ]}
                 activeKey={tab}
                 onChange={setTab}
@@ -428,6 +431,7 @@ export default function OrganizerEventDetail() {
             ) : tab === 'waitlist' ? (
               <div className="stack-v" style={{ gap: 14 }}>
                 <div className="alert-banner alert-banner--info">
+                  <Info size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <span>
                     When a seat opens through attendee cancellation, rejection, or increased capacity, the next student in FIFO order is automatically notified.
                   </span>
@@ -460,6 +464,7 @@ export default function OrganizerEventDetail() {
               <div className="stack-v" style={{ gap: 14 }}>
                 {!event.hasStarted && (
                   <div className="alert-banner alert-banner--info">
+                    <Clock size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                     <span>
                       Attendance marking is disabled until the event start time (
                       {formatDate(event.date)} · {formatTimeRange(event.startTime, event.endTime)}).

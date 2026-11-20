@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Compass, ShieldCheck, Sparkles, UserPlus, Users } from 'lucide-react';
 import { BRAND } from '../../config/brand.js';
 import { MeshGradient } from '../../components/backgrounds/PageBackgrounds.jsx';
 import { Footer } from '../../components/layout/Footer.jsx';
@@ -92,10 +92,12 @@ export default function About() {
 
               <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <Link to="/events" className="btn btn-primary">
-                  Browse Events
+                  <Compass size={16} aria-hidden="true" />
+                  <span>Browse Events</span>
                 </Link>
                 <Link to="/signup" className="btn btn-secondary">
-                  Register Account
+                  <UserPlus size={16} aria-hidden="true" />
+                  <span>Register Account</span>
                 </Link>
               </div>
             </section>

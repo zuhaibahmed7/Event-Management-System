@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { CalendarDays, Download, Gauge, Ticket, UserCheck } from 'lucide-react';
 import { ATTENDANCE_STATUS, REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -104,10 +104,10 @@ export default function OrganizerReports() {
         </div>
 
         <div className="grid-stats">
-          <StatCard label="Hosted Events" value={events.length} />
-          <StatCard label="Total Registrations" value={regs.length} />
-          <StatCard label="Seat Fill Rate" value={avgFillRate} suffix="%" />
-          <StatCard label="Attendance Rate" value={attendanceRate} suffix="%" />
+          <StatCard label="Hosted Events" value={events.length} icon={CalendarDays} />
+          <StatCard label="Total Registrations" value={regs.length} icon={Ticket} />
+          <StatCard label="Seat Fill Rate" value={avgFillRate} suffix="%" icon={Gauge} />
+          <StatCard label="Attendance Rate" value={attendanceRate} suffix="%" icon={UserCheck} />
         </div>
 
         <AnalyticsDashboard

@@ -9,10 +9,13 @@ import {
   Calendar,
   CalendarCheck,
   CheckCircle2,
+  Clock,
   Compass,
   Cpu,
   Dumbbell,
   Layers,
+  LayoutDashboard,
+  LogIn,
   MapPin,
   Mic2,
   Palette,
@@ -20,6 +23,7 @@ import {
   Search,
   Sparkles,
   Ticket,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { BRAND, USER_ROLES } from '../../config/brand.js';
@@ -382,6 +386,11 @@ export default function Landing() {
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
                 <Link to={isGuest ? '/signup' : myPortalPath} className="btn btn-lg btn-ghost">
+                  {isGuest ? (
+                    <UserPlus size={18} aria-hidden="true" />
+                  ) : (
+                    <LayoutDashboard size={18} aria-hidden="true" />
+                  )}
                   <span>{isGuest ? 'Get Started' : 'My Campus Portal'}</span>
                 </Link>
               </div>
@@ -441,7 +450,8 @@ export default function Landing() {
                 </div>
 
                 <button type="submit" className="btn btn-primary" style={{ minHeight: 42 }}>
-                  Find
+                  <Search size={16} aria-hidden="true" />
+                  <span>Find</span>
                 </button>
               </form>
 
@@ -475,8 +485,18 @@ export default function Landing() {
             >
               <div className="hero-cluster-label">
                 <span>Upcoming Live Preview</span>
-                <Link to="/events?view=calendar" style={{ color: 'var(--accent-highlight)' }}>
-                  Calendar →
+                <Link
+                  to="/events?view=calendar"
+                  style={{
+                    color: 'var(--accent-highlight)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <Calendar size={13} aria-hidden="true" />
+                  <span>Calendar</span>
+                  <ArrowRight size={13} aria-hidden="true" />
                 </Link>
               </div>
 
@@ -648,7 +668,8 @@ export default function Landing() {
               </p>
             </div>
             <Link to="/events" className="btn btn-secondary">
-              All events
+              <span>All events</span>
+              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
@@ -707,7 +728,8 @@ export default function Landing() {
                 <span>Calendar view</span>
               </Link>
               <Link to="/events" className="btn btn-ghost">
-                Full schedule
+                <span>Full schedule</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -750,7 +772,8 @@ export default function Landing() {
                     </span>
                     {ev.isFull ? (
                       <Link to={`/events/${ev.id}`} className="btn btn-sm btn-secondary">
-                        Join waitlist
+                        <Clock size={14} aria-hidden="true" />
+                        <span>Join waitlist</span>
                       </Link>
                     ) : (
                       <button
@@ -759,11 +782,18 @@ export default function Landing() {
                         disabled={registeringId === ev.id}
                         onClick={() => handleQuickRegister(ev)}
                       >
-                        {registeringId === ev.id
-                          ? 'Submitting...'
-                          : isGuest
-                            ? 'Sign in to register'
-                            : 'Quick register'}
+                        {isGuest ? (
+                          <LogIn size={14} aria-hidden="true" />
+                        ) : (
+                          <Ticket size={14} aria-hidden="true" />
+                        )}
+                        <span>
+                          {registeringId === ev.id
+                            ? 'Submitting...'
+                            : isGuest
+                              ? 'Sign in to register'
+                              : 'Quick register'}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -1124,6 +1154,7 @@ export default function Landing() {
                   <span>Browse Campus Events</span>
                 </Link>
                 <Link to="/signup" className="btn btn-lg btn-secondary">
+                  <UserPlus size={18} aria-hidden="true" />
                   <span>Create Account</span>
                 </Link>
               </div>

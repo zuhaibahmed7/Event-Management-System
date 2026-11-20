@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CheckCheck } from 'lucide-react';
+import { ArrowRight, Bell, Check, CheckCheck } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDateTime } from '../../utils/formatters.js';
@@ -85,7 +85,8 @@ export default function NotificationsPage() {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {n.link && (
                     <Link to={n.link} className="btn btn-sm btn-secondary">
-                      Open
+                      <span>Open</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </Link>
                   )}
                   {!n.read && (
@@ -94,7 +95,8 @@ export default function NotificationsPage() {
                       className="btn btn-sm btn-ghost"
                       onClick={() => markRead(n.id)}
                     >
-                      Mark read
+                      <Check size={14} aria-hidden="true" />
+                      <span>Mark read</span>
                     </button>
                   )}
                 </div>

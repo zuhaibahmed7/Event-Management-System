@@ -18,7 +18,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BarChart3, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, CalendarPlus, ChevronRight, Users } from 'lucide-react';
 import { ATTENDANCE_STATUS, REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
@@ -365,7 +365,8 @@ export function AnalyticsDashboard({
         description="Create and publish an event to start tracking registration trends, Sukkur IBA attendee demographics, and seat performance."
         action={
           <Link to="/organizer/events/new" className="btn btn-primary btn-sm">
-            Create First Event
+            <CalendarPlus size={15} aria-hidden="true" />
+            <span>Create First Event</span>
           </Link>
         }
       />
@@ -400,6 +401,7 @@ export function AnalyticsDashboard({
               <CustomSelect
                 size="sm"
                 aria-label="Filter analytics by event"
+                leadingIcon={CalendarDays}
                 placeholder="All Society Events"
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value)}
@@ -699,6 +701,7 @@ export function AnalyticsDashboard({
                   </div>
                 )}
                 <StatusBadge status={ev.status} />
+                <ChevronRight size={16} className="analytics-perf-chevron" aria-hidden="true" />
               </div>
             </Link>
           ))}

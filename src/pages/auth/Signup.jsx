@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { AlertTriangle, UserPlus } from 'lucide-react';
 import { BRAND, USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -78,6 +78,7 @@ export default function Signup() {
 
           {error && (
             <div className="alert-banner alert-banner--error" role="alert" style={{ marginBottom: 16 }}>
+              <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}

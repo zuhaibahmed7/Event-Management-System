@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, MapPin, ShieldAlert, Ticket, XCircle } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, MapPin, ShieldAlert, Ticket, Users, XCircle } from 'lucide-react';
 import { REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -176,8 +176,9 @@ export default function RegistrationDetails() {
                 <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}>
                   Submitted At
                 </div>
-                <div className="tabular-nums" style={{ marginTop: 6, fontWeight: 600 }}>
-                  {formatDateTime(reg.createdAt)}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontWeight: 600 }}>
+                  <Clock size={16} aria-hidden="true" />
+                  <span className="tabular-nums">{formatDateTime(reg.createdAt)}</span>
                 </div>
               </div>
 
@@ -185,7 +186,10 @@ export default function RegistrationDetails() {
                 <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}>
                   Organizer
                 </div>
-                <div style={{ marginTop: 6, fontWeight: 600 }}>{reg.event?.organizerName}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontWeight: 600 }}>
+                  <Users size={16} aria-hidden="true" />
+                  <span>{reg.event?.organizerName}</span>
+                </div>
               </div>
             </div>
 
@@ -205,7 +209,8 @@ export default function RegistrationDetails() {
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Link to={`/events/${reg.eventId}`} className="btn btn-secondary">
-                View event page
+                <Calendar size={16} aria-hidden="true" />
+                <span>View event page</span>
               </Link>
               {canCancel && (
                 <button

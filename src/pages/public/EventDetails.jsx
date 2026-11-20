@@ -2,15 +2,19 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   CheckCircle2,
   Clock,
+  FileText,
   Info,
+  Map,
   MapPin,
   QrCode,
   ShieldAlert,
   Ticket,
   Users,
+  XCircle,
 } from 'lucide-react';
 import { EVENT_STATUS, REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -242,7 +246,8 @@ export default function EventDetails() {
               </div>
             </div>
             <Link to={`/attendee/registrations/${userReg.id}`} className="btn btn-secondary">
-              View registration record
+              <Ticket size={15} aria-hidden="true" />
+              <span>View registration record</span>
             </Link>
           </div>
         );
@@ -279,7 +284,8 @@ export default function EventDetails() {
                 </button>
               )}
               <Link to={`/attendee/registrations/${userReg.id}`} className="btn btn-secondary">
-                Registration details
+                <FileText size={15} aria-hidden="true" />
+                <span>Registration details</span>
               </Link>
               <button
                 type="button"
@@ -292,7 +298,8 @@ export default function EventDetails() {
                     : 'Cancel this registration'
                 }
               >
-                Cancel registration
+                <XCircle size={15} aria-hidden="true" />
+                <span>Cancel registration</span>
               </button>
             </div>
             {event.hasStarted && (
@@ -509,14 +516,18 @@ export default function EventDetails() {
                           <Link
                             to={`/events?view=map&venue=${event.venueId}`}
                             style={{
-                              display: 'inline-block',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
                               marginTop: 4,
                               fontSize: 'var(--text-caption)',
                               fontWeight: 700,
                               color: 'var(--accent-secondary-text)',
                             }}
                           >
-                            View on campus map →
+                            <Map size={13} aria-hidden="true" />
+                            <span>View on campus map</span>
+                            <ArrowRight size={13} aria-hidden="true" />
                           </Link>
                         </div>
                       </div>

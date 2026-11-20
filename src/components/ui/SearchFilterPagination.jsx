@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, Search, X } from 'lucide-react';
 import { EventSearchInput } from './EventSearchInput.jsx';
 import { SelectField, DatePicker } from './FormControls.jsx';
 
@@ -109,7 +109,8 @@ export function FilterPanel({
 
         {onReset && (
           <button type="button" className="btn btn-ghost" onClick={onReset}>
-            Reset filters
+            <RotateCcw size={15} aria-hidden="true" />
+            <span>Reset filters</span>
           </button>
         )}
       </div>
@@ -137,7 +138,8 @@ export function Pagination({ currentPage, totalItems, pageSize = 10, onPageChang
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
-          Prev
+          <ChevronLeft size={15} aria-hidden="true" />
+          <span>Prev</span>
         </button>
         {pages.map((p) => (
           <button
@@ -157,7 +159,8 @@ export function Pagination({ currentPage, totalItems, pageSize = 10, onPageChang
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
         >
-          Next
+          <span>Next</span>
+          <ChevronRight size={15} aria-hidden="true" />
         </button>
       </div>
     </nav>
@@ -169,6 +172,7 @@ export function Tabs({ tabs = [], activeKey, onChange, layoutId = 'tabs-pill' })
     <div className="tabs-list" role="tablist">
       {tabs.map((tab) => {
         const active = tab.key === activeKey;
+        const Icon = tab.icon;
         return (
           <button
             key={tab.key}
@@ -185,6 +189,9 @@ export function Tabs({ tabs = [], activeKey, onChange, layoutId = 'tabs-pill' })
                 className="tab-active-bg"
                 transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               />
+            )}
+            {Icon && (
+              <Icon size={14} style={{ position: 'relative', zIndex: 1, flexShrink: 0 }} aria-hidden="true" />
             )}
             <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
           </button>

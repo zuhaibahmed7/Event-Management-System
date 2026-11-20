@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Ticket, XCircle } from 'lucide-react';
+import { Clock, Compass, Eye, Ticket, XCircle } from 'lucide-react';
 import { REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -106,7 +106,7 @@ export default function MyRegistrations() {
 
   const tabs = [
     ...FILTER_TABS,
-    { key: 'waitlist', label: `Waitlist (${waitlist.length})` },
+    { key: 'waitlist', label: `Waitlist (${waitlist.length})`, icon: Clock },
   ];
 
   const filtered =
@@ -306,7 +306,8 @@ export default function MyRegistrations() {
             emptyDescription="When an event reaches capacity, you can join its waitlist to be notified if a spot opens."
             emptyAction={
               <Link to="/attendee/browse" className="btn btn-primary">
-                Browse events
+                <Compass size={16} aria-hidden="true" />
+                <span>Browse events</span>
               </Link>
             }
           />
@@ -318,7 +319,8 @@ export default function MyRegistrations() {
             emptyDescription="When you register for campus events, your reference tickets appear here."
             emptyAction={
               <Link to="/attendee/browse" className="btn btn-primary">
-                Browse events
+                <Compass size={16} aria-hidden="true" />
+                <span>Browse events</span>
               </Link>
             }
           />
