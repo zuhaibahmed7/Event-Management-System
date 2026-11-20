@@ -443,6 +443,10 @@ export default function OrganizerEventDetail() {
               <QrCheckInScanner
                 event={event}
                 organizerUser={user}
+                approvedCount={approvedRegs.length}
+                presentCount={
+                  approvedRegs.filter((r) => r.attendance === ATTENDANCE_STATUS.PRESENT).length
+                }
                 onCheckedIn={(reg) => {
                   showToast({
                     title: `Checked in ${reg.reference}`,
