@@ -15,6 +15,7 @@ import { EVENT_STATUS } from '../../config/brand.js';
 import { api, subscribeStore } from '../../services/api.js';
 import { formatDate, formatTimeRange } from '../../utils/formatters.js';
 import { EmptyState, ErrorState, LoadingSkeleton } from './FeedbackStates.jsx';
+import { CustomSelect } from './FormControls.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -314,6 +315,7 @@ export function CalendarView({ eventBasePath = '/events', initialCategoryId = ''
             }}
           >
             <label
+              id={`${categorySelectId}-label`}
               htmlFor={categorySelectId}
               className="form-label"
               style={{ whiteSpace: 'nowrap' }}
@@ -321,20 +323,20 @@ export function CalendarView({ eventBasePath = '/events', initialCategoryId = ''
               <Filter size={14} aria-hidden="true" />
               Category
             </label>
-            <select
+            <CustomSelect
               id={categorySelectId}
-              className="form-control"
+              aria-labelledby={`${categorySelectId}-label`}
+              size="sm"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              style={{ minWidth: '190px', width: 'auto' }}
-            >
-              <option value="">All categories ({events.length})</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name} ({categoryCounts[cat.id] || 0})
-                </option>
-              ))}
-            </select>
+              placeholder={`All categories (${events.length})`}
+              options={categories.map((cat) => ({
+                value: cat.id,
+                label: `${cat.name} (${categoryCounts[cat.id] || 0})`,
+              }))}
+              style={{ minWidth: '205px', width: 'auto' }}
+              minMenuWidth={220}
+            />
           </div>
 
           {categoryId && (

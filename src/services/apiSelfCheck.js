@@ -14,7 +14,7 @@ export async function runApiSelfCheck() {
   resetMockStore();
 
   try {
-    // 1. Clash check: ev-1 is at Main Auditorium (v-aud) on 2026-11-22 10:00-13:00
+    // 1. Clash check: ev-1 is at Nisar Ahmed Siddiqui Auditorium (v-aud) on 2026-11-22 10:00-13:00
     const overlapping = detectVenueClash({
       venueId: 'v-aud',
       date: '2026-11-22',
@@ -59,7 +59,7 @@ export async function runApiSelfCheck() {
     const attendeeNew = (
       await api.signup({
         name: 'Bilal Tester',
-        email: 'bilal.tester@students.nits.edu.pk',
+        email: 'bilal.tester@students.iba-suk.edu.pk',
         password: 'password123',
         role: 'attendee',
         department: 'BSCS',

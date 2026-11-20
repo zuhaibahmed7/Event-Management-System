@@ -86,7 +86,7 @@ export default function ForgotPassword() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@students.nits.edu.pk"
+                placeholder="name@students.iba-suk.edu.pk"
               />
               <button type="submit" className="btn btn-lg btn-primary" disabled={loading}>
                 <Mail size={18} aria-hidden="true" />

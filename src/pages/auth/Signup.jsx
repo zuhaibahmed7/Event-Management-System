@@ -108,7 +108,7 @@ export default function Signup() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="tariq.mehmood@students.nits.edu.pk"
+              placeholder="tariq.mehmood@students.iba-suk.edu.pk"
             />
 
             <FormInput
@@ -125,7 +125,7 @@ export default function Signup() {
                 required
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
-                placeholder="e.g. Pakistan Civic Tech Society"
+                placeholder="e.g. SIBAU Innovation & Civic Society"
                 hint="Shown as the event host once approved by an administrator."
               />
             )}

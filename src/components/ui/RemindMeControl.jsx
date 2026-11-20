@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api, REMINDER_LEAD_OPTIONS, subscribeStore } from '../../services/api.js';
 import { formatDateTime } from '../../utils/formatters.js';
+import { CustomSelect } from './FormControls.jsx';
 
 export function RemindMeControl({
   event,
@@ -129,11 +130,15 @@ export function RemindMeControl({
             flexShrink: 0,
           }}
         />
-        <select
+        <CustomSelect
           id={selectId}
-          className="remind-compact-select"
+          size="sm"
           disabled={loading || saving}
           value={currentValue}
+          placeholder={reminder ? 'Turn off reminder' : 'Remind me...'}
+          aria-label={`Remind me before ${event.title}`}
+          style={{ minWidth: 148 }}
+          minMenuWidth={185}
           onChange={(e) => {
             const val = e.target.value;
             if (!val) {
@@ -142,15 +147,11 @@ export function RemindMeControl({
               handleSchedule(Number(val));
             }
           }}
-          aria-label={`Remind me before ${event.title}`}
-        >
-          <option value="">{reminder ? 'Turn off reminder' : 'Remind me...'}</option>
-          {REMINDER_LEAD_OPTIONS.map((opt) => (
-            <option key={opt.value} value={String(opt.value)}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          options={REMINDER_LEAD_OPTIONS.map((opt) => ({
+            value: String(opt.value),
+            label: opt.label,
+          }))}
+        />
       </div>
     );
   }

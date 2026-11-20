@@ -6,6 +6,7 @@ import {
   Calendar,
   Clock,
   Compass,
+  Filter,
   MapPin,
   Sparkles,
   Users,
@@ -13,49 +14,50 @@ import {
 import { api, subscribeStore } from '../../services/api.js';
 import { formatDate, formatTimeRange } from '../../utils/formatters.js';
 import { ErrorState, LoadingSkeleton } from './FeedbackStates.jsx';
+import { CustomSelect } from './FormControls.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
 const VENUE_MAP_LAYOUT = {
   'v-aud': {
     x: 185,
     y: 128,
-    shortLabel: 'Main Auditorium',
-    zoneLabel: 'Academic Block A',
+    shortLabel: 'Siddiqui Auditorium',
+    zoneLabel: 'Academic Block I',
     footprint: { type: 'auditorium', x: 78, y: 58, w: 214, h: 128 },
   },
   'v-sem1': {
     x: 472,
     y: 124,
-    shortLabel: 'Seminar Hall 1',
-    zoneLabel: 'Academic Block B',
+    shortLabel: 'Block II Seminar Hall',
+    zoneLabel: 'Academic Block II',
     footprint: { type: 'hall', x: 378, y: 60, w: 188, h: 118 },
   },
   'v-lab': {
     x: 735,
     y: 146,
-    shortLabel: 'Computer Lab B-204',
-    zoneLabel: 'Computing Wing',
+    shortLabel: 'CS Computing Lab 04',
+    zoneLabel: 'IT & Computing Tower',
     footprint: { type: 'lab', x: 640, y: 66, w: 190, h: 140 },
   },
   'v-court': {
     x: 405,
     y: 286,
-    shortLabel: 'Central Courtyard',
-    zoneLabel: 'Student Center',
+    shortLabel: 'Central Quadrangle',
+    zoneLabel: 'Student Activity Center',
     footprint: { type: 'plaza', cx: 405, cy: 286, r: 74 },
   },
   'v-sports': {
     x: 175,
     y: 392,
-    shortLabel: 'Sports Ground',
-    zoneLabel: 'Athletics Complex',
+    shortLabel: 'SIBAU Sports Complex',
+    zoneLabel: 'Athletics & Hostel Wing',
     footprint: { type: 'stadium', cx: 175, cy: 392, rx: 116, ry: 68 },
   },
   'v-studio': {
     x: 705,
     y: 372,
-    shortLabel: 'Innovation Studio',
-    zoneLabel: 'Incubation Center',
+    shortLabel: 'IBA ORIC Studio',
+    zoneLabel: 'Knowledge & ORIC',
     footprint: { type: 'studio', x: 606, y: 306, w: 198, h: 124 },
   },
 };
@@ -208,20 +210,17 @@ export function CampusMapSvg({
           <label htmlFor="campus-map-category" className="sr-only">
             Filter map by event category
           </label>
-          <select
+          <CustomSelect
             id="campus-map-category"
-            className="form-control"
-            style={{ minHeight: 38, minWidth: 195 }}
+            aria-label="Filter map by event category"
+            size="sm"
+            leadingIcon={Filter}
+            placeholder="All event categories"
+            style={{ minWidth: 210 }}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <option value="">All event categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+          />
         </div>
       </div>
 
@@ -322,11 +321,11 @@ export function CampusMapSvg({
                 strokeDasharray="4 4"
               />
               <text x="92" y="78" className="campus-map-zone-text">
-                ACADEMIC BLOCK A
+                ACADEMIC BLOCK I
               </text>
             </g>
 
-            {/* Academic Block B - Seminar Hall 1 */}
+            {/* Academic Block II - Seminar Hall */}
             <g>
               <rect
                 x="378"
@@ -341,11 +340,11 @@ export function CampusMapSvg({
               <line x1="406" y1="146" x2="538" y2="146" stroke="var(--border-subtle)" strokeWidth="1.5" />
               <line x1="420" y1="158" x2="524" y2="158" stroke="var(--border-subtle)" strokeWidth="1.5" />
               <text x="392" y="80" className="campus-map-zone-text">
-                ACADEMIC BLOCK B
+                ACADEMIC BLOCK II
               </text>
             </g>
 
-            {/* Computing Wing - Computer Lab B-204 */}
+            {/* IT & Computing Tower - CS Computing Lab 04 */}
             <g>
               <rect
                 x="640"
@@ -361,11 +360,11 @@ export function CampusMapSvg({
               <rect x="714" y="106" width="38" height="22" rx="4" fill="var(--bg-secondary)" stroke="var(--border-subtle)" />
               <rect x="764" y="106" width="38" height="22" rx="4" fill="var(--bg-secondary)" stroke="var(--border-subtle)" />
               <text x="654" y="86" className="campus-map-zone-text">
-                COMPUTING WING
+                IT & COMPUTING TOWER
               </text>
             </g>
 
-            {/* Student Center - Central Courtyard Plaza */}
+            {/* Student Activity Center - Central Quadrangle */}
             <g>
               <circle
                 cx="405"
@@ -385,11 +384,11 @@ export function CampusMapSvg({
                 strokeDasharray="5 4"
               />
               <text x="405" y="232" textAnchor="middle" className="campus-map-zone-text">
-                STUDENT CENTER
+                STUDENT ACTIVITY CENTER
               </text>
             </g>
 
-            {/* Athletics Complex - Sports Ground */}
+            {/* Athletics & Hostel Wing - SIBAU Sports Complex */}
             <g>
               <ellipse
                 cx="175"
@@ -411,11 +410,11 @@ export function CampusMapSvg({
                 strokeDasharray="6 4"
               />
               <text x="175" y="346" textAnchor="middle" className="campus-map-zone-text">
-                ATHLETICS COMPLEX
+                ATHLETICS & HOSTEL WING
               </text>
             </g>
 
-            {/* Technology Incubation Center - Innovation Studio */}
+            {/* Knowledge Center & ORIC - Innovation Studio */}
             <g>
               <rect
                 x="606"
@@ -439,7 +438,7 @@ export function CampusMapSvg({
                 strokeDasharray="4 4"
               />
               <text x="622" y="326" className="campus-map-zone-text">
-                INCUBATION CENTER
+                KNOWLEDGE & ORIC
               </text>
             </g>
 
@@ -457,7 +456,7 @@ export function CampusMapSvg({
               </text>
             </g>
             <text x="28" y="492" className="campus-map-zone-text" style={{ opacity: 0.75 }}>
-              CAMPUS SCHEMATIC · CLICK ANY VENUE PIN TO INSPECT EVENTS
+              SUKKUR IBA UNIVERSITY CAMPUS SCHEMATIC · CLICK ANY VENUE PIN TO INSPECT EVENTS
             </text>
 
             {/* Interactive Venue Pins */}

@@ -19,7 +19,7 @@ export default function Login() {
     ? `${location.state.from.pathname || ''}${location.state.from.search || ''}`
     : null;
 
-  const [email, setEmail] = useState('ayesha.tariq@students.nits.edu.pk');
+  const [email, setEmail] = useState('ayesha.tariq@students.iba-suk.edu.pk');
   const [password, setPassword] = useState('campus2026');
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
@@ -106,7 +106,7 @@ export default function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@students.nits.edu.pk"
+              placeholder="name@students.iba-suk.edu.pk"
             />
             <FormInput
               label="Password"

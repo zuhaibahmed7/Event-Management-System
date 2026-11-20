@@ -38,7 +38,10 @@ export function Footer() {
             </Link>
             <p className="footer-brand-desc">
               Official campus event discovery, registration, and society operations portal for{' '}
-              {BRAND.university}, {BRAND.city}.
+              <strong style={{ color: 'var(--text-main)', fontWeight: 600 }}>
+                {BRAND.university}
+              </strong>
+              , {BRAND.city}.
             </p>
             <div className="footer-campus-tag">
               <MapPin size={13} aria-hidden="true" />
@@ -49,6 +52,7 @@ export function Footer() {
           </div>
 
           <div>
+            <span className="footer-kicker">Explore</span>
             <h3 className="footer-heading">Platform</h3>
             <nav className="footer-links" aria-label="Footer platform links">
               <Link to="/events">Explore Events</Link>
@@ -60,22 +64,27 @@ export function Footer() {
           </div>
 
           <div>
+            <span className="footer-kicker">Access</span>
             <h3 className="footer-heading">Campus Portals</h3>
             <nav className="footer-links" aria-label="Footer portal links">
               <Link to="/attendee">Attendee Hub</Link>
               <Link to="/organizer">Organizer Studio</Link>
               <Link to="/admin">Admin Console</Link>
               <Link to="/login">Sign in</Link>
-              <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
+              <a href={`mailto:${BRAND.supportEmail}`} className="footer-email-link">
+                {BRAND.supportEmail}
+              </a>
             </nav>
           </div>
 
           <div className="footer-digest-card">
-            <h3 className="footer-heading" style={{ marginBottom: 8 }}>
+            <span className="footer-kicker">Dispatch</span>
+            <h3 className="footer-heading" style={{ marginBottom: 10 }}>
               Weekly Campus Digest
             </h3>
             <p className="footer-digest-copy">
-              Receive Friday summaries of upcoming seminars, workshops, and society drives.
+              Receive Friday summaries of upcoming seminars, workshops, and society drives at{' '}
+              {BRAND.shortUniversity}.
             </p>
             <form onSubmit={handleSubscribe} className="footer-digest-form">
               <label htmlFor="footer-newsletter" className="sr-only">
@@ -86,7 +95,7 @@ export function Footer() {
                 type="email"
                 className="form-control"
                 style={{ minHeight: 40, padding: '8px 12px', fontSize: 'var(--text-label)' }}
-                placeholder="you@nits.edu.pk"
+                placeholder="you@iba-suk.edu.pk"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -101,8 +110,8 @@ export function Footer() {
 
         <div className="footer-bottom">
           <span className="footer-copyright">
-            © {BRAND.copyrightYear} <strong style={{ color: 'var(--text-main)' }}>{BRAND.name}</strong> ·{' '}
-            {BRAND.university}
+            © <span className="mono">{BRAND.copyrightYear}</span>{' '}
+            <strong className="footer-copyright-brand">{BRAND.name}</strong> · {BRAND.university}
           </span>
           <div className="footer-bottom-links">
             <Link to="/about">Campus Guidelines</Link>

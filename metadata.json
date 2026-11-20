@@ -1,6 +1,6 @@
 {
   "name": "CampusHub — Campus Event Management System",
-  "description": "Discover, register for, and manage university events, societies, venues, and attendance across campus.",
+  "description": "Discover, register for, and manage university events, societies, venues, and attendance at Sukkur IBA University.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

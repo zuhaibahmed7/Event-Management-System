@@ -35,6 +35,7 @@ import { ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { StatCard } from '../../components/ui/DashboardCards.jsx';
 import { EventCard } from '../../components/ui/EventCard.jsx';
 import { LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
+import { CustomSelect } from '../../components/ui/FormControls.jsx';
 import { Tabs } from '../../components/ui/SearchFilterPagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { CampusMapSvg } from '../../components/ui/CampusMapSvg.jsx';
@@ -52,36 +53,36 @@ const CATEGORY_ICONS = {
 };
 
 const SOCIETIES_MARQUEE = [
-  'Computing & AI Society',
-  'Literary & Debating Circle',
-  'Robotics & Mechatronics Guild',
-  'University Sports Directorate',
-  'Career Services Office',
-  'Adventure & Mountaineering Club',
-  'IEEE Student Branch',
-  'Society for Civic Arts',
+  'SIBAU Computing & AI Society',
+  'IBA Literary & Debating Society',
+  'Robotics & Mechatronics Society',
+  'SIBAU Sports Directorate',
+  'Career Development Center (CDC)',
+  'ORIC Innovation & Incubation',
+  'IEEE SIBAU Student Branch',
+  'Indus Arts & Heritage Circle',
 ];
 
 const TESTIMONIALS = [
   {
     quote:
-      'Before CampusHub, our lab workshop registrations lived in three separate spreadsheets and half our seats went to no-shows. Now capacity limits, wait approvals, and CSV attendance exports take under five minutes.',
+      'Before CampusHub, our SIBAU lab workshop registrations lived in three separate spreadsheets and half our seats went to no-shows. Now capacity limits, wait approvals, and CSV attendance exports take under five minutes.',
     name: 'Bilal Siddiqui',
-    role: 'President, Computing & AI Society',
+    role: 'President, SIBAU Computing & AI Society',
     outcome: '94% seat utilization across 4 semester workshops',
   },
   {
     quote:
-      'Discovering departmental seminars and tracking whether my registration was approved used to mean checking notice boards. Having one reference ticket and instant status updates saves hours every week.',
+      'Discovering departmental seminars at Sukkur IBA University and tracking whether my registration was approved used to mean checking notice boards. Having one QR reference ticket and instant status updates saves hours every week.',
     name: 'Ayesha Tariq',
-    role: 'BS Computer Science (Batch 2024)',
+    role: 'BS Computer Science (SIBAU Batch 2024)',
     outcome: 'Attended 6 verified workshops & panels this semester',
   },
   {
     quote:
-      'Automated venue clash detection stopped double-bookings in Main Auditorium and Seminar Hall 1 before they ever reached event day.',
+      'Automated venue clash detection stopped double-bookings in Nisar Ahmed Siddiqui Auditorium and Academic Block II Seminar Hall before they ever reached event day.',
     name: 'Dr. Farhan Mahmood',
-    role: 'Directorate of Student Affairs',
+    role: 'Directorate of Student Affairs, Sukkur IBA University',
     outcome: 'Zero venue scheduling conflicts across 14 campus events',
   },
 ];
@@ -92,7 +93,7 @@ const FEATURE_TABS = [
     label: 'For Attendees',
     heading: 'One campus pass for every seminar, tournament, and workshop',
     points: [
-      'Filter verified campus events by category, venue, or date range in seconds.',
+      'Filter verified SIBAU campus events by category, venue, or date range in seconds.',
       'See real-time seat availability before you commit your schedule.',
       'Track Pending vs. Approved requests with clear reference codes like R-0001.',
       'Cancel seats cleanly ahead of start time if your lab schedule shifts.',
@@ -132,7 +133,7 @@ const AUDIENCE_PREVIEWS = {
   attendees: {
     title: 'Live Ticket Preview',
     status: 'Approved',
-    detail: 'Reference R-0002 · Full-Stack Web Systems Hands-On Workshop · Computer Lab B-204',
+    detail: 'Reference R-0002 · Full-Stack Web Systems Hands-On Workshop · CS Computing Lab 04',
     value: 3,
     max: 4,
     progressLabel: 'Seat allocation',
@@ -140,7 +141,7 @@ const AUDIENCE_PREVIEWS = {
   organizers: {
     title: 'Live Clash & Capacity Guard',
     status: 'Published',
-    detail: 'Main Auditorium (Cap: 450) · Seat limit 320 validated · Zero overlapping Published events',
+    detail: 'Nisar Ahmed Siddiqui Auditorium (Cap: 450) · Seat limit 320 validated · Zero overlapping Published events',
     value: 320,
     max: 450,
     progressLabel: 'Venue capacity utilized',
@@ -148,7 +149,7 @@ const AUDIENCE_PREVIEWS = {
   admins: {
     title: 'Governance & Approval Queue',
     status: 'Pending',
-    detail: '2 organizer requests awaiting review · 6 campus venues synchronized · 100% audit coverage',
+    detail: '2 organizer requests awaiting review · 6 SIBAU venues synchronized · 100% audit coverage',
     value: 14,
     max: 16,
     progressLabel: 'Verified semester schedule readiness',
@@ -367,7 +368,7 @@ export default function Landing() {
                       type="text"
                       className="form-control"
                       style={{ paddingLeft: 36, minHeight: 42 }}
-                      placeholder="Search AI summit, cricket, debate..."
+                      placeholder="Search AI summit, CodeFest, cricket, debate..."
                       value={keyword}
                       onChange={(e) => setKeyword(e.target.value)}
                     />
@@ -378,20 +379,16 @@ export default function Landing() {
                   <label htmlFor="hero-cat" className="sr-only">
                     Event category
                   </label>
-                  <select
+                  <CustomSelect
                     id="hero-cat"
-                    className="form-control"
+                    aria-label="Event category"
+                    leadingIcon={Layers}
+                    placeholder="All categories"
                     style={{ minHeight: 42 }}
                     value={catFilter}
                     onChange={(e) => setCatFilter(e.target.value)}
-                  >
-                    <option value="">All categories</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                  />
                 </div>
 
                 <div>

@@ -6,6 +6,9 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  Clock,
+  Compass,
+  GraduationCap,
   Home,
   Info,
   LayoutDashboard,
@@ -13,6 +16,7 @@ import {
   MapPin,
   Menu,
   Moon,
+  ShieldCheck,
   Sun,
   UserCheck,
   X,
@@ -242,24 +246,18 @@ export function Navbar() {
                     exit={{ opacity: 0, y: 6, scale: 0.97 }}
                     transition={{ duration: 0.16 }}
                   >
-                    {!isGuest && (
+                    {!isGuest ? (
                       <>
-                        <div style={{ padding: '6px 10px' }}>
-                          <div style={{ fontWeight: 700, fontSize: 'var(--text-label)' }}>
-                            {user.name}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 'var(--text-caption)',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            {user.organization}
+                        <div className="dropdown-user-card">
+                          <Avatar name={user.name} size="sm" />
+                          <div className="dropdown-user-meta">
+                            <div className="dropdown-user-name">{user.name}</div>
+                            <div className="dropdown-user-org">{user.organization}</div>
                           </div>
                         </div>
                         <Link
                           to={dashboardHome}
-                          className="dropdown-item"
+                          className="dropdown-item dropdown-item--action"
                           role="menuitem"
                           onClick={() => setMenuOpen(false)}
                         >
@@ -268,37 +266,60 @@ export function Navbar() {
                         </Link>
                         <div className="dropdown-divider" />
                       </>
+                    ) : (
+                      <>
+                        <div className="dropdown-user-card">
+                          <Avatar name="Guest" size="sm" />
+                          <div className="dropdown-user-meta">
+                            <div className="dropdown-user-name">Guest Preview</div>
+                            <div className="dropdown-user-org">{BRAND.shortUniversity} Event Portal</div>
+                          </div>
+                        </div>
+                        <div className="dropdown-divider" />
+                      </>
                     )}
 
                     <div className="dropdown-section-label">Demo Role Switcher</div>
-                    {DEMO_PRESETS.map((preset) => {
-                      const selected = activePresetKey === preset.key;
-                      return (
-                        <button
-                          key={preset.key}
-                          type="button"
-                          role="menuitem"
-                          className="dropdown-item"
-                          data-selected={selected}
-                          onClick={() => handleRoleSwitch(preset)}
-                        >
-                          <div>
-                            <div style={{ fontSize: 'var(--text-label)', fontWeight: 600 }}>
-                              {preset.label}
+                    <div className="dropdown-list-group">
+                      {DEMO_PRESETS.map((preset) => {
+                        const selected = activePresetKey === preset.key;
+                        const RoleIcon =
+                          preset.key === 'admin'
+                            ? ShieldCheck
+                            : preset.key === 'organizer'
+                              ? Calendar
+                              : preset.key === 'pending-organizer'
+                                ? Clock
+                                : preset.key === 'attendee'
+                                  ? GraduationCap
+                                  : Compass;
+                        return (
+                          <button
+                            key={preset.key}
+                            type="button"
+                            role="menuitem"
+                            className="dropdown-item"
+                            data-selected={selected}
+                            onClick={() => handleRoleSwitch(preset)}
+                          >
+                            <div className="dropdown-item-leading">
+                              <span className="dropdown-role-icon" aria-hidden="true">
+                                <RoleIcon size={15} />
+                              </span>
+                              <div className="dropdown-item-text">
+                                <div className="dropdown-item-title">{preset.label}</div>
+                                <div className="dropdown-item-desc">{preset.description}</div>
+                              </div>
                             </div>
-                            <div
-                              style={{
-                                fontSize: '0.72rem',
-                                color: 'var(--text-secondary)',
-                              }}
-                            >
-                              {preset.description}
-                            </div>
-                          </div>
-                          {selected && <Check size={15} aria-hidden="true" />}
-                        </button>
-                      );
-                    })}
+                            {selected && (
+                              <span className="dropdown-check-badge" aria-hidden="true">
+                                <Check size={13} />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
 
                     <div className="dropdown-divider" />
                     {isGuest ? (
