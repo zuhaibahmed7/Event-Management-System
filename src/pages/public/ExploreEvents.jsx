@@ -52,7 +52,7 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
     [embedded, searchParams, setSearchParams]
   );
   const [query, setQuery] = useState(searchParams.get('q') || '');
-  const debouncedQuery = useDebounce(query, 250);
+  const debouncedQuery = useDebounce(query, 280);
   const [categoryId, setCategoryId] = useState(searchParams.get('category') || '');
   const [venueId, setVenueId] = useState(searchParams.get('venue') || '');
   const [dateFrom, setDateFrom] = useState(searchParams.get('dateFrom') || '');
@@ -100,15 +100,37 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedQuery]);
+    if (embedded) return;
+    const trimmed = debouncedQuery.trim();
+    setSearchParams(
+      (prev) => {
+        const currentParam = prev.get('q') || '';
+        if (trimmed === currentParam) return prev;
+        const nextParams = new URLSearchParams(prev);
+        if (trimmed) {
+          nextParams.set('q', trimmed);
+        } else {
+          nextParams.delete('q');
+        }
+        return nextParams;
+      },
+      { replace: true }
+    );
+  }, [debouncedQuery, embedded, setSearchParams]);
 
   const filteredEvents = useMemo(() => {
     const q = debouncedQuery.trim().toLowerCase();
     if (!q) return events;
-    return events.filter((ev) => {
+    const terms = q.split(/\s+/).filter(Boolean);
+    const matched = events.filter((ev) => {
       const title = (ev.title || '').toLowerCase();
       const description = (ev.description || '').toLowerCase();
-      return title.includes(q) || description.includes(q);
+      return terms.every((term) => title.includes(term) || description.includes(term));
+    });
+    return matched.sort((a, b) => {
+      const aTitleMatch = (a.title || '').toLowerCase().includes(q) ? 1 : 0;
+      const bTitleMatch = (b.title || '').toLowerCase().includes(q) ? 1 : 0;
+      return bTitleMatch - aTitleMatch;
     });
   }, [events, debouncedQuery]);
 
@@ -175,6 +197,7 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
           <FilterPanel
             query={query}
             onQueryChange={setQuery}
+            debounceMs={280}
             resultCount={filteredEvents.length}
             categoryId={categoryId}
             onCategoryChange={setCategoryId}
@@ -208,7 +231,12 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
             <>
               <div className="grid-events">
                 {pagedEvents.map((ev) => (
-                  <EventCard key={ev.id} event={ev} to={`${eventBasePath}/${ev.id}`} />
+                  <EventCard
+                    key={ev.id}
+                    event={ev}
+                    to={`${eventBasePath}/${ev.id}`}
+                    searchQuery={debouncedQuery}
+                  />
                 ))}
               </div>
               <Pagination

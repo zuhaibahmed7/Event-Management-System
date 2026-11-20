@@ -45,7 +45,12 @@ function getRoleNavItems(user) {
       { label: 'Create Event', to: '/organizer/events/new', icon: CalendarPlus },
       { label: 'Registrations', to: '/organizer/registrations', icon: CheckSquare },
       { label: 'Attendance', to: '/organizer/attendance', icon: Users },
-      { label: 'Reports', to: '/organizer/reports', icon: BarChart3 },
+      {
+        label: 'Reports & Analytics',
+        to: '/organizer/reports',
+        icon: BarChart3,
+        matchPrefixes: ['/organizer/reports', '/organizer/analytics'],
+      },
       { label: 'Profile', to: '/organizer/profile', icon: User },
     ];
   }
@@ -79,6 +84,9 @@ export function Sidebar() {
 
   const isActive = (item) => {
     if (item.exact) return location.pathname === item.to;
+    if (item.matchPrefixes) {
+      return item.matchPrefixes.some((prefix) => location.pathname.startsWith(prefix));
+    }
     return location.pathname.startsWith(item.to);
   };
 

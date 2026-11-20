@@ -1330,6 +1330,19 @@ textarea.form-control {
 /* =========================================================
    SearchBar & FilterPanel
    ========================================================= */
+.search-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-inline-status {
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
 .search-bar {
   position: relative;
   display: flex;
@@ -1344,10 +1357,15 @@ textarea.form-control {
   pointer-events: none;
 }
 
+.search-bar-icon--spin {
+  color: var(--accent-primary);
+  animation: spin 0.9s linear infinite;
+}
+
 .search-bar-input {
   width: 100%;
   min-height: 44px;
-  padding: 10px 38px 10px 40px;
+  padding: 10px 40px 10px 40px;
   border-radius: var(--radius-md);
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
@@ -1373,6 +1391,24 @@ textarea.form-control {
   box-shadow: var(--focus-ring);
 }
 
+.search-bar-kbd {
+  position: absolute;
+  right: 11px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
 .search-bar-clear {
   position: absolute;
   right: 8px;
@@ -1386,16 +1422,33 @@ textarea.form-control {
   place-items: center;
 }
 
+.search-highlight {
+  background-color: var(--cal-orange-bg);
+  color: var(--cal-orange-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
 .filter-panel {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.filter-panel-search {
+  width: 100%;
+}
+
+.filter-panel-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: var(--space-4);
   align-items: end;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 /* =========================================================
@@ -3625,4 +3678,141 @@ textarea.form-control {
 .reg-peak-hour-count strong {
   color: var(--text-main);
 }
+
+/* =========================================================
+   Organizer AnalyticsDashboard Component
+   ========================================================= */
+.analytics-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.analytics-toolbar-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+}
+
+.analytics-toolbar-meta strong {
+  color: var(--text-main);
+}
+
+.analytics-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.analytics-tooltip {
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-md);
+  min-width: 185px;
+  font-size: var(--text-caption);
+}
+
+.analytics-tooltip-title {
+  font-weight: 700;
+  font-size: var(--text-label);
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.analytics-tooltip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analytics-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.analytics-tooltip-name {
+  opacity: 0.85;
+}
+
+.analytics-perf-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-perf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.16s ease;
+}
+
+.analytics-perf-row:last-child {
+  border-bottom: none;
+}
+
+.analytics-perf-row:hover {
+  background-color: var(--bg-hover-subtle);
+}
+
+.analytics-perf-main {
+  min-width: 220px;
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.analytics-perf-title {
+  font-weight: 700;
+  font-size: var(--text-label);
+  color: var(--text-main);
+}
+
+.analytics-perf-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
+.analytics-perf-metrics {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.analytics-perf-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 54px;
+}
+
+.analytics-perf-stat-label {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.analytics-perf-stat strong {
+  font-size: var(--text-label);
+  color: var(--text-main);
+}
+
 

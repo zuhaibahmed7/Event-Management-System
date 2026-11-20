@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce.js';
 
@@ -10,13 +10,16 @@ export function EventSearchInput({
   value,
   onChange,
   onDebouncedChange,
-  debounceMs = 250,
+  debounceMs = 280,
   placeholder = 'Search events by title or description...',
   label = 'Search events',
   showLabel = false,
   resultCount,
+  enableSlashShortcut = false,
+  inlineMeta = false,
 }) {
   const inputId = useId();
+  const inputRef = useRef(null);
   const [internalValue, setInternalValue] = useState(value ?? '');
   const isControlled = value !== undefined;
   const currentValue = isControlled ? value : internalValue;
@@ -30,6 +33,22 @@ export function EventSearchInput({
     }
   }, [debouncedValue, onDebouncedChange]);
 
+  useEffect(() => {
+    if (!enableSlashShortcut || typeof window === 'undefined') return undefined;
+    const onGlobalKeyDown = (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [enableSlashShortcut]);
+
   const handleInputChange = (next) => {
     if (!isControlled) setInternalValue(next);
     if (onChange) onChange(next);
@@ -38,23 +57,49 @@ export function EventSearchInput({
   const handleClear = () => {
     handleInputChange('');
     if (onDebouncedChange) onDebouncedChange('');
+    inputRef.current?.focus();
   };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape' && currentValue) {
+      e.preventDefault();
+      handleClear();
+    }
+  };
+
+  const hasMatchFeedback =
+    typeof resultCount === 'number' && debouncedValue.trim() !== '' && !isPending;
 
   return (
     <div className="form-field">
-      <label htmlFor={inputId} className={showLabel ? 'form-label' : 'sr-only'}>
-        {label}
-      </label>
-      <div
-        className="search-bar"
-        role="search"
-        aria-label={label}
-      >
+      {showLabel ? (
+        <div className="search-label-row">
+          <label htmlFor={inputId} className="form-label">
+            {label}
+          </label>
+          {inlineMeta && (
+            <span className="search-inline-status tabular-nums" aria-live="polite">
+              {isPending
+                ? 'Filtering...'
+                : hasMatchFeedback
+                  ? `${resultCount} match${resultCount === 1 ? '' : 'es'} for “${debouncedValue.trim()}”`
+                  : enableSlashShortcut
+                    ? 'Matches title & description · Press / to focus'
+                    : 'Matches title & description'}
+            </span>
+          )}
+        </div>
+      ) : (
+        <label htmlFor={inputId} className="sr-only">
+          {label}
+        </label>
+      )}
+
+      <div className="search-bar" role="search" aria-label={label}>
         {isPending ? (
           <Loader2
             size={16}
-            className="search-bar-icon"
-            style={{ animation: 'spin 1s linear infinite' }}
+            className="search-bar-icon search-bar-icon--spin"
             aria-hidden="true"
           />
         ) : (
@@ -62,15 +107,23 @@ export function EventSearchInput({
         )}
 
         <input
+          ref={inputRef}
           id={inputId}
           type="search"
           className="search-bar-input"
           value={currentValue}
           onChange={(e) => handleInputChange(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label={label}
           autoComplete="off"
         />
+
+        {!currentValue && enableSlashShortcut && (
+          <kbd className="search-bar-kbd" aria-hidden="true">
+            /
+          </kbd>
+        )}
 
         {currentValue && (
           <button
@@ -84,7 +137,7 @@ export function EventSearchInput({
         )}
       </div>
 
-      {typeof resultCount === 'number' && debouncedValue.trim() !== '' && (
+      {!inlineMeta && typeof resultCount === 'number' && debouncedValue.trim() !== '' && (
         <span className="form-hint tabular-nums" aria-live="polite">
           {resultCount} matching event{resultCount === 1 ? '' : 's'} for “{debouncedValue.trim()}”
         </span>

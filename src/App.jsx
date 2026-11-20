@@ -116,6 +116,7 @@ function AnimatedRoutes() {
               <Route path="/organizer/registrations" element={<OrganizerRegistrations />} />
               <Route path="/organizer/attendance" element={<OrganizerAttendance />} />
               <Route path="/organizer/reports" element={<OrganizerReports />} />
+              <Route path="/organizer/analytics" element={<OrganizerReports />} />
             </Route>
 
             {/* Admin Protected Routes */}

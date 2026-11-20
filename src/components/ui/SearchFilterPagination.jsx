@@ -47,6 +47,7 @@ export function FilterPanel({
   query,
   onQueryChange,
   onDebouncedQueryChange,
+  debounceMs = 280,
   resultCount,
   categoryId,
   onCategoryChange,
@@ -61,50 +62,57 @@ export function FilterPanel({
   onReset,
 }) {
   return (
-    <div className="filter-panel" role="region" aria-label="Filter events">
-      <EventSearchInput
-        label="Search Title or Description"
-        showLabel
-        value={query}
-        onChange={onQueryChange}
-        onDebouncedChange={onDebouncedQueryChange}
-        resultCount={resultCount}
-        placeholder="Title or description keyword..."
-      />
+    <div className="filter-panel" role="region" aria-label="Search and filter events">
+      <div className="filter-panel-search">
+        <EventSearchInput
+          label="Search Events by Title or Description"
+          showLabel
+          inlineMeta
+          enableSlashShortcut
+          debounceMs={debounceMs}
+          value={query}
+          onChange={onQueryChange}
+          onDebouncedChange={onDebouncedQueryChange}
+          resultCount={resultCount}
+          placeholder="Search campus events by title or description (e.g. AI, hackathon, career, robotics)..."
+        />
+      </div>
 
-      <SelectField
-        label="Category"
-        value={categoryId}
-        onChange={(e) => onCategoryChange(e.target.value)}
-        placeholder="All categories"
-        options={categories.map((c) => ({ value: c.id, label: c.name }))}
-      />
+      <div className="filter-panel-controls">
+        <SelectField
+          label="Category"
+          value={categoryId}
+          onChange={(e) => onCategoryChange(e.target.value)}
+          placeholder="All categories"
+          options={categories.map((c) => ({ value: c.id, label: c.name }))}
+        />
 
-      <SelectField
-        label="Venue"
-        value={venueId}
-        onChange={(e) => onVenueChange(e.target.value)}
-        placeholder="All venues"
-        options={venues.map((v) => ({ value: v.id, label: v.name }))}
-      />
+        <SelectField
+          label="Venue"
+          value={venueId}
+          onChange={(e) => onVenueChange(e.target.value)}
+          placeholder="All venues"
+          options={venues.map((v) => ({ value: v.id, label: v.name }))}
+        />
 
-      <DatePicker
-        label="From date"
-        value={dateFrom}
-        onChange={(e) => onDateFromChange(e.target.value)}
-      />
+        <DatePicker
+          label="From date"
+          value={dateFrom}
+          onChange={(e) => onDateFromChange(e.target.value)}
+        />
 
-      <DatePicker
-        label="To date"
-        value={dateTo}
-        onChange={(e) => onDateToChange(e.target.value)}
-      />
+        <DatePicker
+          label="To date"
+          value={dateTo}
+          onChange={(e) => onDateToChange(e.target.value)}
+        />
 
-      {onReset && (
-        <button type="button" className="btn btn-ghost" onClick={onReset}>
-          Reset filters
-        </button>
-      )}
+        {onReset && (
+          <button type="button" className="btn btn-ghost" onClick={onReset}>
+            Reset filters
+          </button>
+        )}
+      </div>
     </div>
   );
 }

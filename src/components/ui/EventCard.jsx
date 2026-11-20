@@ -8,7 +8,29 @@ import { ProgressBar } from './BasicPrimitives.jsx';
 import { EventCoverArt } from './EventCoverArt.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
-export function EventCard({ event, actionSlot, tilt = false, to }) {
+function highlightText(text, query) {
+  const source = String(text || '');
+  const terms = String(query || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (terms.length === 0 || !source) return source;
+  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = source.split(regex);
+  if (parts.length <= 1) return source;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <mark key={`${idx}-${part}`} className="search-highlight">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
+
+export function EventCard({ event, actionSlot, tilt = false, to, searchQuery = '' }) {
   const { reduced } = useMotionPreference();
   const [tiltStyle, setTiltStyle] = useState({ rotateX: 0, rotateY: 0 });
   const detailPath = to || `/events/${event.id}`;
@@ -57,10 +79,10 @@ export function EventCard({ event, actionSlot, tilt = false, to }) {
         </div>
 
         <Link to={detailPath} className="event-card-title">
-          {event.title}
+          {highlightText(event.title, searchQuery)}
         </Link>
 
-        <p className="event-card-desc">{event.description}</p>
+        <p className="event-card-desc">{highlightText(event.description, searchQuery)}</p>
 
         <div className="event-card-info-list">
           <div className="event-card-info-item">
