@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, ShieldCheck, Ticket, Users } from 'lucide-react';
+import { CalendarDays, FileDown, ShieldCheck, Ticket, Users } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { formatDateTime } from '../../utils/formatters.js';
+import { ArchivalPdfModal } from '../../components/admin/ArchivalPdfModal.jsx';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
 import { DashboardCard, StatCard } from '../../components/ui/DashboardCards.jsx';
 import { ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
@@ -13,6 +14,7 @@ export default function AdminDashboard() {
   const [audit, setAudit] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportOpen, setExportOpen] = useState(false);
 
   const loadAdminOverview = useCallback(async () => {
     setLoading(true);
@@ -42,10 +44,20 @@ export default function AdminDashboard() {
               Campus-wide governance across user accounts, organizer approvals, venues, and events.
             </p>
           </div>
-          <Link to="/admin/approvals" className="btn btn-primary">
-            <ShieldCheck size={16} aria-hidden="true" />
-            <span>Review Approvals ({reports?.totals?.pendingOrganizers ?? 0})</span>
-          </Link>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setExportOpen(true)}
+            >
+              <FileDown size={16} aria-hidden="true" />
+              <span>Export PDF Archive</span>
+            </button>
+            <Link to="/admin/approvals" className="btn btn-primary">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>Review Approvals ({reports?.totals?.pendingOrganizers ?? 0})</span>
+            </Link>
+          </div>
         </div>
 
         {loading ? (
@@ -154,6 +166,13 @@ export default function AdminDashboard() {
           </>
         )}
       </div>
+
+      <ArchivalPdfModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        defaultScope="full"
+        onExportComplete={loadAdminOverview}
+      />
     </DashboardLayout>
   );
 }

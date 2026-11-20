@@ -1810,4 +1810,68 @@ export const api = {
     await delay();
     return clone(store.auditLog);
   },
+
+  async getArchivalExportData(adminUser, { scopeLabel = 'Full System Audit Log & Event History', note = '' } = {}) {
+    await delay();
+    if (!adminUser || adminUser.role !== USER_ROLES.ADMIN) {
+      throw new Error('Administrator access is required to export system archives.');
+    }
+
+    pushAudit({
+      actorName: adminUser.name,
+      actorRole: 'Admin',
+      action: 'Exported Archival PDF',
+      target: scopeLabel,
+      details: note?.trim()
+        ? `Generated university record-keeping PDF archive. Note: ${note.trim()}`
+        : 'Generated official PDF archive of system audit log and campus event history.',
+    });
+    emitChange();
+
+    const enrichedEvents = [...store.events]
+      .sort((a, b) => `${b.date}T${b.startTime}`.localeCompare(`${a.date}T${a.startTime}`))
+      .map((ev) => {
+        const base = enrichEvent(ev);
+        const evRegs = store.registrations.filter((r) => r.eventId === ev.id);
+        const approvedCount = evRegs.filter((r) => r.status === REG_STATUS.APPROVED).length;
+        const pendingCount = evRegs.filter((r) => r.status === REG_STATUS.PENDING).length;
+        const presentCount = evRegs.filter(
+          (r) => r.status === REG_STATUS.APPROVED && r.attendance === ATTENDANCE_STATUS.PRESENT
+        ).length;
+        return {
+          ...base,
+          approvedCount,
+          pendingCount,
+          presentCount,
+        };
+      });
+
+    const approvedTotal = store.registrations.filter((r) => r.status === REG_STATUS.APPROVED);
+    const presentTotal = approvedTotal.filter(
+      (r) => r.attendance === ATTENDANCE_STATUS.PRESENT
+    ).length;
+
+    return {
+      generatedAt: new Date().toISOString(),
+      generatedBy: {
+        name: adminUser.name,
+        email: adminUser.email,
+        department: adminUser.department || 'Directorate of Student Affairs',
+        organization: adminUser.organization || 'Sukkur IBA Administration',
+      },
+      auditLog: clone(store.auditLog),
+      events: enrichedEvents,
+      summary: {
+        totalEvents: enrichedEvents.length,
+        publishedEvents: enrichedEvents.filter((e) => e.status === EVENT_STATUS.PUBLISHED).length,
+        completedEvents: enrichedEvents.filter((e) => e.status === EVENT_STATUS.COMPLETED).length,
+        cancelledEvents: enrichedEvents.filter((e) => e.status === EVENT_STATUS.CANCELLED).length,
+        draftEvents: enrichedEvents.filter((e) => e.status === EVENT_STATUS.DRAFT).length,
+        totalRegistrations: store.registrations.length,
+        presentCount: presentTotal,
+        activeUsers: store.users.filter((u) => u.active).length,
+        totalAuditEntries: store.auditLog.length,
+      },
+    };
+  },
 };

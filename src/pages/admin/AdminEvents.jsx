@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Eye, RotateCcw } from 'lucide-react';
+import { Ban, Eye, FileDown, RotateCcw } from 'lucide-react';
 import { EVENT_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { api } from '../../services/api.js';
 import { formatDate, formatTimeRange } from '../../utils/formatters.js';
+import { ArchivalPdfModal } from '../../components/admin/ArchivalPdfModal.jsx';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { EventSearchInput } from '../../components/ui/EventSearchInput.jsx';
@@ -35,6 +36,7 @@ export default function AdminEvents() {
   const [error, setError] = useState('');
   const [cancelTarget, setCancelTarget] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -197,6 +199,14 @@ export default function AdminEvents() {
               Oversee every event across campus; unpublish drafts for review or cancel events cleanly.
             </p>
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setExportOpen(true)}
+          >
+            <FileDown size={16} aria-hidden="true" />
+            <span>Export PDF Archive</span>
+          </button>
         </div>
 
         <div
@@ -237,6 +247,12 @@ export default function AdminEvents() {
         message={`Cancelling "${cancelTarget?.title}" cancels every active registration and notifies affected attendees.`}
         confirmLabel="Cancel Event"
         cancelLabel="Keep Event"
+      />
+
+      <ArchivalPdfModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        defaultScope="full"
       />
     </DashboardLayout>
   );
