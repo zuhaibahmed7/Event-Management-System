@@ -1,54 +1,55 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import { USER_ROLES } from './config/brand.js';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
-import { pageVariants, useMotionPreference } from './motion/presets.js';
+import { EASING_SMOOTH, useMotionPreference } from './motion/presets.js';
 import { Navbar } from './components/layout/Navbar.jsx';
 import { RequireRole } from './components/layout/RouteGuards.jsx';
+import { ErrorBoundary, lazyWithRetry } from './components/ui/ErrorBoundary.jsx';
 import { LoadingSkeleton, ToastContainer } from './components/ui/FeedbackStates.jsx';
 import './services/apiSelfCheck.js';
 
 // Lazy-loaded Public & Auth Pages
-const Landing = lazy(() => import('./pages/public/Landing.jsx'));
-const ExploreEvents = lazy(() => import('./pages/public/ExploreEvents.jsx'));
-const EventDetails = lazy(() => import('./pages/public/EventDetails.jsx'));
-const About = lazy(() => import('./pages/public/About.jsx'));
-const Login = lazy(() => import('./pages/auth/Login.jsx'));
-const Signup = lazy(() => import('./pages/auth/Signup.jsx'));
-const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword.jsx'));
-const NotFound = lazy(() => import('./pages/errors/NotFound.jsx'));
-const Forbidden = lazy(() => import('./pages/errors/Forbidden.jsx'));
+const Landing = lazyWithRetry(() => import('./pages/public/Landing.jsx'));
+const ExploreEvents = lazyWithRetry(() => import('./pages/public/ExploreEvents.jsx'));
+const EventDetails = lazyWithRetry(() => import('./pages/public/EventDetails.jsx'));
+const About = lazyWithRetry(() => import('./pages/public/About.jsx'));
+const Login = lazyWithRetry(() => import('./pages/auth/Login.jsx'));
+const Signup = lazyWithRetry(() => import('./pages/auth/Signup.jsx'));
+const ForgotPassword = lazyWithRetry(() => import('./pages/auth/ForgotPassword.jsx'));
+const NotFound = lazyWithRetry(() => import('./pages/errors/NotFound.jsx'));
+const Forbidden = lazyWithRetry(() => import('./pages/errors/Forbidden.jsx'));
 
 // Lazy-loaded Attendee Pages
-const AttendeeDashboard = lazy(() => import('./pages/attendee/AttendeeDashboard.jsx'));
-const AttendeeBrowse = lazy(() => import('./pages/attendee/AttendeeBrowse.jsx'));
-const MyRegistrations = lazy(() => import('./pages/attendee/MyRegistrations.jsx'));
-const RegistrationDetails = lazy(() => import('./pages/attendee/RegistrationDetails.jsx'));
-const NotificationsPage = lazy(() => import('./pages/attendee/NotificationsPage.jsx'));
-const ProfilePage = lazy(() => import('./pages/shared/ProfilePage.jsx'));
+const AttendeeDashboard = lazyWithRetry(() => import('./pages/attendee/AttendeeDashboard.jsx'));
+const AttendeeBrowse = lazyWithRetry(() => import('./pages/attendee/AttendeeBrowse.jsx'));
+const MyRegistrations = lazyWithRetry(() => import('./pages/attendee/MyRegistrations.jsx'));
+const RegistrationDetails = lazyWithRetry(() => import('./pages/attendee/RegistrationDetails.jsx'));
+const NotificationsPage = lazyWithRetry(() => import('./pages/attendee/NotificationsPage.jsx'));
+const ProfilePage = lazyWithRetry(() => import('./pages/shared/ProfilePage.jsx'));
 
 // Lazy-loaded Organizer Pages
-const OrganizerDashboard = lazy(() => import('./pages/organizer/OrganizerDashboard.jsx'));
-const OrganizerEvents = lazy(() => import('./pages/organizer/OrganizerEvents.jsx'));
-const EventFormPage = lazy(() => import('./pages/organizer/EventFormPage.jsx'));
-const OrganizerEventDetail = lazy(() => import('./pages/organizer/OrganizerEventDetail.jsx'));
-const OrganizerRegistrations = lazy(() => import('./pages/organizer/OrganizerRegistrations.jsx'));
-const OrganizerAttendance = lazy(() => import('./pages/organizer/OrganizerAttendance.jsx'));
-const OrganizerReports = lazy(() => import('./pages/organizer/OrganizerReports.jsx'));
+const OrganizerDashboard = lazyWithRetry(() => import('./pages/organizer/OrganizerDashboard.jsx'));
+const OrganizerEvents = lazyWithRetry(() => import('./pages/organizer/OrganizerEvents.jsx'));
+const EventFormPage = lazyWithRetry(() => import('./pages/organizer/EventFormPage.jsx'));
+const OrganizerEventDetail = lazyWithRetry(() => import('./pages/organizer/OrganizerEventDetail.jsx'));
+const OrganizerRegistrations = lazyWithRetry(() => import('./pages/organizer/OrganizerRegistrations.jsx'));
+const OrganizerAttendance = lazyWithRetry(() => import('./pages/organizer/OrganizerAttendance.jsx'));
+const OrganizerReports = lazyWithRetry(() => import('./pages/organizer/OrganizerReports.jsx'));
 
 // Lazy-loaded Admin Pages
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
-const AdminApprovals = lazy(() => import('./pages/admin/AdminApprovals.jsx'));
-const AdminUsers = lazy(() => import('./pages/admin/AdminUsers.jsx'));
-const AdminEvents = lazy(() => import('./pages/admin/AdminEvents.jsx'));
-const AdminVenues = lazy(() => import('./pages/admin/AdminVenues.jsx'));
-const AdminCategories = lazy(() => import('./pages/admin/AdminCategories.jsx'));
-const AdminReports = lazy(() => import('./pages/admin/AdminReports.jsx'));
-const AdminAuditLog = lazy(() => import('./pages/admin/AdminAuditLog.jsx'));
+const AdminDashboard = lazyWithRetry(() => import('./pages/admin/AdminDashboard.jsx'));
+const AdminApprovals = lazyWithRetry(() => import('./pages/admin/AdminApprovals.jsx'));
+const AdminUsers = lazyWithRetry(() => import('./pages/admin/AdminUsers.jsx'));
+const AdminEvents = lazyWithRetry(() => import('./pages/admin/AdminEvents.jsx'));
+const AdminVenues = lazyWithRetry(() => import('./pages/admin/AdminVenues.jsx'));
+const AdminCategories = lazyWithRetry(() => import('./pages/admin/AdminCategories.jsx'));
+const AdminReports = lazyWithRetry(() => import('./pages/admin/AdminReports.jsx'));
+const AdminAuditLog = lazyWithRetry(() => import('./pages/admin/AdminAuditLog.jsx'));
 
 function RouteSuspenseFallback() {
   return (
@@ -63,16 +64,14 @@ function AnimatedRoutes() {
   const { reduced } = useMotionPreference();
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        custom={reduced}
-        variants={pageVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-      >
-        <Suspense fallback={<RouteSuspenseFallback />}>
+    <ErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<RouteSuspenseFallback />}>
+        <motion.div
+          key={location.pathname}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.24, ease: EASING_SMOOTH }}
+        >
           <Routes location={location}>
             {/* Public Routes */}
             <Route path="/" element={<Landing />} />
@@ -134,9 +133,9 @@ function AnimatedRoutes() {
 
             <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
-        </Suspense>
-      </motion.div>
-    </AnimatePresence>
+        </motion.div>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

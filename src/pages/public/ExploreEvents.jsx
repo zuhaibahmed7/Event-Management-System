@@ -35,6 +35,22 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
       setViewMode('grid');
     }
   }, [searchParams, embedded]);
+
+  const handleViewChange = useCallback(
+    (nextView) => {
+      setViewMode(nextView);
+      if (!embedded) {
+        const nextParams = new URLSearchParams(searchParams);
+        if (nextView === 'grid') {
+          nextParams.delete('view');
+        } else {
+          nextParams.set('view', nextView);
+        }
+        setSearchParams(nextParams, { replace: true });
+      }
+    },
+    [embedded, searchParams, setSearchParams]
+  );
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const debouncedQuery = useDebounce(query, 250);
   const [categoryId, setCategoryId] = useState(searchParams.get('category') || '');
@@ -140,7 +156,7 @@ export default function ExploreEvents({ embedded = false, eventBasePath = '/even
           <Tabs
             tabs={VIEW_TABS}
             activeKey={viewMode}
-            onChange={setViewMode}
+            onChange={handleViewChange}
             layoutId={embedded ? 'attendee-browse-view-tabs' : 'explore-events-view-tabs'}
           />
         </div>

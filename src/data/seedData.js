@@ -62,6 +62,42 @@ export const SEED_USERS = [
     createdAt: '2026-09-10T14:20:00Z',
   },
   {
+    id: 'u-att-6',
+    name: 'Faisal Memon',
+    email: 'faisal.memon@students.iba-suk.edu.pk',
+    role: USER_ROLES.ATTENDEE,
+    department: 'BS Computer Science',
+    studentId: 'SIBAU-CS-2023-074',
+    organization: 'Department of Computer Science',
+    active: true,
+    organizerApproved: true,
+    createdAt: '2026-09-12T09:30:00Z',
+  },
+  {
+    id: 'u-att-7',
+    name: 'Nadia Shaikh',
+    email: 'nadia.shaikh@students.iba-suk.edu.pk',
+    role: USER_ROLES.ATTENDEE,
+    department: 'BS Software Engineering',
+    studentId: 'SIBAU-SE-2024-131',
+    organization: 'Department of Computer Science',
+    active: true,
+    organizerApproved: true,
+    createdAt: '2026-09-14T11:15:00Z',
+  },
+  {
+    id: 'u-att-8',
+    name: 'Taimoor Bhutto',
+    email: 'taimoor.bhutto@students.iba-suk.edu.pk',
+    role: USER_ROLES.ATTENDEE,
+    department: 'BBA Marketing',
+    studentId: 'SIBAU-BBA-2025-056',
+    organization: 'IBA Business School',
+    active: true,
+    organizerApproved: true,
+    createdAt: '2026-09-15T10:05:00Z',
+  },
+  {
     id: 'u-org-1',
     name: 'Bilal Siddiqui',
     email: 'bilal.siddiqui@societies.iba-suk.edu.pk',
@@ -723,7 +759,80 @@ export const SEED_REGISTRATIONS = [
     createdAt: '2026-11-14T12:30:00Z',
     updatedAt: '2026-11-14T12:30:00Z',
   },
+  ...buildRecentSeedRegistrations(),
 ];
+
+function recentTimestamp(daysAgo, localHour, minute = 15) {
+  const now = new Date();
+  const safeHour = daysAgo === 0 ? Math.min(localHour, Math.max(0, now.getHours())) : localHour;
+  const dt = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - daysAgo,
+    safeHour,
+    minute,
+    0,
+    0
+  );
+  return dt.toISOString();
+}
+
+function buildRecentSeedRegistrations() {
+  const entries = [
+    // Day -6
+    { id: 'reg-20', ref: 'R-0020', eventId: 'ev-1', userId: 'u-att-2', status: REG_STATUS.APPROVED, daysAgo: 6, hour: 11, min: 10 },
+    { id: 'reg-21', ref: 'R-0021', eventId: 'ev-8', userId: 'u-att-6', status: REG_STATUS.APPROVED, daysAgo: 6, hour: 14, min: 25 },
+    { id: 'reg-22', ref: 'R-0022', eventId: 'ev-4', userId: 'u-att-2', status: REG_STATUS.APPROVED, daysAgo: 6, hour: 11, min: 40 },
+    // Day -5
+    { id: 'reg-23', ref: 'R-0023', eventId: 'ev-1', userId: 'u-att-3', status: REG_STATUS.APPROVED, daysAgo: 5, hour: 11, min: 18 },
+    { id: 'reg-24', ref: 'R-0024', eventId: 'ev-3', userId: 'u-att-2', status: REG_STATUS.PENDING, daysAgo: 5, hour: 11, min: 45 },
+    { id: 'reg-25', ref: 'R-0025', eventId: 'ev-9', userId: 'u-att-1', status: REG_STATUS.APPROVED, daysAgo: 5, hour: 19, min: 5 },
+    { id: 'reg-26', ref: 'R-0026', eventId: 'ev-6', userId: 'u-att-1', status: REG_STATUS.APPROVED, daysAgo: 5, hour: 14, min: 15 },
+    // Day -4
+    { id: 'reg-27', ref: 'R-0027', eventId: 'ev-1', userId: 'u-att-4', status: REG_STATUS.APPROVED, daysAgo: 4, hour: 11, min: 5 },
+    { id: 'reg-28', ref: 'R-0028', eventId: 'ev-3', userId: 'u-att-3', status: REG_STATUS.APPROVED, daysAgo: 4, hour: 14, min: 35 },
+    { id: 'reg-29', ref: 'R-0029', eventId: 'ev-4', userId: 'u-att-3', status: REG_STATUS.APPROVED, daysAgo: 4, hour: 14, min: 50 },
+    // Day -3
+    { id: 'reg-30', ref: 'R-0030', eventId: 'ev-1', userId: 'u-att-6', status: REG_STATUS.APPROVED, daysAgo: 3, hour: 11, min: 12 },
+    { id: 'reg-31', ref: 'R-0031', eventId: 'ev-3', userId: 'u-att-6', status: REG_STATUS.PENDING, daysAgo: 3, hour: 11, min: 28 },
+    { id: 'reg-32', ref: 'R-0032', eventId: 'ev-8', userId: 'u-att-1', status: REG_STATUS.APPROVED, daysAgo: 3, hour: 11, min: 49 },
+    { id: 'reg-33', ref: 'R-0033', eventId: 'ev-9', userId: 'u-att-3', status: REG_STATUS.APPROVED, daysAgo: 3, hour: 19, min: 20 },
+    { id: 'reg-34', ref: 'R-0034', eventId: 'ev-6', userId: 'u-att-4', status: REG_STATUS.APPROVED, daysAgo: 3, hour: 11, min: 38 },
+    // Day -2 (Peak Volume Day)
+    { id: 'reg-35', ref: 'R-0035', eventId: 'ev-1', userId: 'u-att-7', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 11, min: 8 },
+    { id: 'reg-36', ref: 'R-0036', eventId: 'ev-3', userId: 'u-att-7', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 11, min: 22 },
+    { id: 'reg-37', ref: 'R-0037', eventId: 'ev-8', userId: 'u-att-2', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 11, min: 36 },
+    { id: 'reg-38', ref: 'R-0038', eventId: 'ev-8', userId: 'u-att-4', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 14, min: 14 },
+    { id: 'reg-39', ref: 'R-0039', eventId: 'ev-9', userId: 'u-att-6', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 14, min: 42 },
+    { id: 'reg-40', ref: 'R-0040', eventId: 'ev-7', userId: 'u-att-2', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 11, min: 52 },
+    { id: 'reg-41', ref: 'R-0041', eventId: 'ev-4', userId: 'u-att-6', status: REG_STATUS.APPROVED, daysAgo: 2, hour: 11, min: 19 },
+    // Day -1
+    { id: 'reg-42', ref: 'R-0042', eventId: 'ev-1', userId: 'u-att-8', status: REG_STATUS.APPROVED, daysAgo: 1, hour: 11, min: 14 },
+    { id: 'reg-43', ref: 'R-0043', eventId: 'ev-3', userId: 'u-att-8', status: REG_STATUS.PENDING, daysAgo: 1, hour: 14, min: 10 },
+    { id: 'reg-44', ref: 'R-0044', eventId: 'ev-8', userId: 'u-att-7', status: REG_STATUS.APPROVED, daysAgo: 1, hour: 19, min: 30 },
+    { id: 'reg-45', ref: 'R-0045', eventId: 'ev-6', userId: 'u-att-6', status: REG_STATUS.APPROVED, daysAgo: 1, hour: 11, min: 44 },
+    { id: 'reg-46', ref: 'R-0046', eventId: 'ev-4', userId: 'u-att-7', status: REG_STATUS.APPROVED, daysAgo: 1, hour: 14, min: 28 },
+    // Day 0 (Today)
+    { id: 'reg-47', ref: 'R-0047', eventId: 'ev-9', userId: 'u-att-8', status: REG_STATUS.APPROVED, daysAgo: 0, hour: 10, min: 12 },
+    { id: 'reg-48', ref: 'R-0048', eventId: 'ev-7', userId: 'u-att-3', status: REG_STATUS.APPROVED, daysAgo: 0, hour: 11, min: 2 },
+    { id: 'reg-49', ref: 'R-0049', eventId: 'ev-4', userId: 'u-att-8', status: REG_STATUS.APPROVED, daysAgo: 0, hour: 11, min: 3 },
+  ];
+
+  return entries.map((item) => {
+    const ts = recentTimestamp(item.daysAgo, item.hour, item.min);
+    return {
+      id: item.id,
+      reference: item.ref,
+      eventId: item.eventId,
+      userId: item.userId,
+      status: item.status,
+      attendance: ATTENDANCE_STATUS.UNMARKED,
+      reason: '',
+      createdAt: ts,
+      updatedAt: ts,
+    };
+  });
+}
 
 export const SEED_WAITLIST = [
   {

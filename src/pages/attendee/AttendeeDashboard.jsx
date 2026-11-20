@@ -67,7 +67,7 @@ export default function AttendeeDashboard() {
       <div className="stack-v">
         <div className="page-header" style={{ marginBottom: 0 }}>
           <div>
-            <h1 className="page-title">Welcome, {user.name.split(' ')[0]}</h1>
+            <h1 className="page-title">Welcome, {(user?.name || 'User').split(' ')[0]}</h1>
             <p className="page-subtitle">
               {user.department} {user.studentId ? `· ${user.studentId}` : ''} · Track your seats,
               approvals, and campus notifications.

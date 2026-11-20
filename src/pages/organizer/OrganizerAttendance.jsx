@@ -76,9 +76,12 @@ export default function OrganizerAttendance() {
   const handleSelectEvent = async (nextId) => {
     setSelectedEventId(nextId);
     setLoading(true);
+    setError('');
     try {
       const list = await api.getEventRegistrations(nextId);
       setRegs(list.filter((r) => r.status === REG_STATUS.APPROVED));
+    } catch (err) {
+      setError(err.message || 'Could not load attendance records.');
     } finally {
       setLoading(false);
     }
@@ -105,16 +108,24 @@ export default function OrganizerAttendance() {
 
   const handleExportCsv = async () => {
     if (!selectedEvent) return;
-    const csv = await api.generateParticipantCsv(selectedEvent.id);
-    downloadCsvFile(
-      `${selectedEvent.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-attendance.csv`,
-      csv
-    );
-    showToast({
-      title: 'Attendance CSV downloaded',
-      description: 'Includes Name, Email, Registration Status, and Attendance.',
-      type: 'success',
-    });
+    try {
+      const csv = await api.generateParticipantCsv(selectedEvent.id);
+      downloadCsvFile(
+        `${selectedEvent.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-attendance.csv`,
+        csv
+      );
+      showToast({
+        title: 'Attendance CSV downloaded',
+        description: 'Includes Name, Email, Registration Status, and Attendance.',
+        type: 'success',
+      });
+    } catch (err) {
+      showToast({
+        title: 'Export failed',
+        description: err.message || 'Could not export participant CSV.',
+        type: 'error',
+      });
+    }
   };
 
   const presentCount = regs.filter((r) => r.attendance === ATTENDANCE_STATUS.PRESENT).length;

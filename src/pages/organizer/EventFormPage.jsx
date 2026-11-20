@@ -57,6 +57,8 @@ export default function EventFormPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadError('');
+    setFieldErrors({});
     Promise.all([
       api.getVenues({ activeOnly: true }),
       api.getCategories({ activeOnly: true }),
@@ -68,6 +70,7 @@ export default function EventFormPage() {
         setCategories(cats);
         if (isEdit) {
           if (!ev) {
+            setExistingEvent(null);
             setLoadError('Event not found.');
             return;
           }
@@ -87,12 +90,21 @@ export default function EventFormPage() {
             coverPalette: ev.coverPalette || 'indigo',
           });
         } else {
-          setForm((prev) => ({
-            ...prev,
+          setExistingEvent(null);
+          setForm({
+            title: '',
+            description: '',
             categoryId: cats[0]?.id || '',
             venueId: vens[0]?.id || '',
+            date: '2026-11-26',
+            startTime: '10:00',
+            endTime: '12:00',
             seatLimit: Math.min(80, vens[0]?.capacity || 60),
-          }));
+            registrationDeadline: '2026-11-25T20:00',
+            approvalRequired: false,
+            feeNote: 'Free for university students',
+            coverPalette: 'indigo',
+          });
         }
       })
       .catch((err) => {
@@ -368,7 +380,7 @@ export default function EventFormPage() {
               <Info size={17} aria-hidden="true" style={{ flexShrink: 0 }} />
               <span>
                 {isEdit
-                  ? `Current status: ${existingEvent.status}.`
+                  ? `Current status: ${existingEvent?.status || 'Draft'}.`
                   : 'Saving creates a Draft event. You can preview and Publish it from the event management page.'}
               </span>
             </div>

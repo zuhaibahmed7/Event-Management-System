@@ -226,7 +226,7 @@ export function Navbar() {
                   className="profile-trigger-label"
                   style={{ maxWidth: 118, overflow: 'hidden', textOverflow: 'ellipsis' }}
                 >
-                  {isGuest ? 'Demo & Sign In' : user.name.split(' ')[0]}
+                  {isGuest ? 'Demo & Sign In' : (user?.name || 'User').split(' ')[0]}
                 </span>
                 <ChevronDown
                   size={15}

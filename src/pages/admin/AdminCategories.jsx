@@ -68,13 +68,21 @@ export default function AdminCategories() {
   };
 
   const handleToggle = async (c) => {
-    const updated = await api.toggleCategoryActive(user, c.id);
-    showToast({
-      title: updated.active ? 'Category reactivated' : 'Category deactivated',
-      description: `${updated.name} — existing historical events remain intact.`,
-      type: 'info',
-    });
-    await loadCats();
+    try {
+      const updated = await api.toggleCategoryActive(user, c.id);
+      showToast({
+        title: updated.active ? 'Category reactivated' : 'Category deactivated',
+        description: `${updated.name} — existing historical events remain intact.`,
+        type: 'info',
+      });
+      await loadCats();
+    } catch (err) {
+      showToast({
+        title: 'Status update failed',
+        description: err.message || 'Could not update category status.',
+        type: 'error',
+      });
+    }
   };
 
   const columns = [

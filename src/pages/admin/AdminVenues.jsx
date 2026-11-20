@@ -80,13 +80,21 @@ export default function AdminVenues() {
   };
 
   const handleToggle = async (v) => {
-    const updated = await api.toggleVenueActive(user, v.id);
-    showToast({
-      title: updated.active ? 'Venue reactivated' : 'Venue deactivated',
-      description: `${updated.name} — historical event records remain intact.`,
-      type: 'info',
-    });
-    await loadVenues();
+    try {
+      const updated = await api.toggleVenueActive(user, v.id);
+      showToast({
+        title: updated.active ? 'Venue reactivated' : 'Venue deactivated',
+        description: `${updated.name} — historical event records remain intact.`,
+        type: 'info',
+      });
+      await loadVenues();
+    } catch (err) {
+      showToast({
+        title: 'Status update failed',
+        description: err.message || 'Could not update venue status.',
+        type: 'error',
+      });
+    }
   };
 
   const columns = [

@@ -96,9 +96,9 @@ export function CustomSelect({
   const typeTimerRef = useRef(null);
 
   const normalizedOptions = useMemo(() => {
-    const base = options.map((opt) => ({
+    const base = (options || []).filter(Boolean).map((opt) => ({
       value: opt.value ?? '',
-      label: opt.label,
+      label: String(opt.label ?? ''),
       hint: opt.hint,
       disabled: Boolean(opt.disabled),
       isPlaceholder: false,
@@ -299,7 +299,7 @@ export function CustomSelect({
 
       const query = typeBufferRef.current;
       const matchIdx = normalizedOptions.findIndex(
-        (o) => !o.disabled && String(o.label).toLowerCase().startsWith(query)
+        (o) => !o.disabled && String(o.label ?? '').toLowerCase().startsWith(query)
       );
       if (matchIdx >= 0) {
         if (!open) {

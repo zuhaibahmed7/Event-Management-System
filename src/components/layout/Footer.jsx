@@ -1,13 +1,55 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Mail, MapPin } from 'lucide-react';
-import { BRAND } from '../../config/brand.js';
+import { BRAND, USER_ROLES } from '../../config/brand.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { BrandLogo } from '../ui/BrandLogo.jsx';
 
+const PORTAL_ITEMS = [
+  {
+    label: 'Attendee Hub',
+    to: '/attendee',
+    role: USER_ROLES.ATTENDEE,
+    presetKey: 'attendee',
+  },
+  {
+    label: 'Organizer Studio',
+    to: '/organizer',
+    role: USER_ROLES.ORGANIZER,
+    presetKey: 'organizer',
+  },
+  {
+    label: 'Admin Console',
+    to: '/admin',
+    role: USER_ROLES.ADMIN,
+    presetKey: 'admin',
+  },
+];
+
 export function Footer() {
+  const { user, switchDemoRole } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
+
+  const handlePortalClick = async (e, portal) => {
+    e.preventDefault();
+    if (
+      user?.role === portal.role &&
+      (portal.role !== USER_ROLES.ORGANIZER || user.organizerApproved)
+    ) {
+      navigate(portal.to);
+      return;
+    }
+    const switched = await switchDemoRole(portal.presetKey);
+    showToast({
+      title: `Switched to ${portal.label}`,
+      description: `Previewing as ${switched.name}.`,
+      type: 'info',
+    });
+    navigate(portal.to);
+  };
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -67,9 +109,15 @@ export function Footer() {
             <span className="footer-kicker">Access</span>
             <h3 className="footer-heading">Campus Portals</h3>
             <nav className="footer-links" aria-label="Footer portal links">
-              <Link to="/attendee">Attendee Hub</Link>
-              <Link to="/organizer">Organizer Studio</Link>
-              <Link to="/admin">Admin Console</Link>
+              {PORTAL_ITEMS.map((portal) => (
+                <a
+                  key={portal.to}
+                  href={portal.to}
+                  onClick={(e) => handlePortalClick(e, portal)}
+                >
+                  {portal.label}
+                </a>
+              ))}
               <Link to="/login">Sign in</Link>
               <a href={`mailto:${BRAND.supportEmail}`} className="footer-email-link">
                 {BRAND.supportEmail}

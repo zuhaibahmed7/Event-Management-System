@@ -11,11 +11,12 @@ import {
 } from 'lucide-react';
 import { ATTENDANCE_STATUS, EVENT_STATUS, REG_STATUS } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { api } from '../../services/api.js';
+import { api, subscribeStore } from '../../services/api.js';
 import { formatShortDate, formatTimeRange } from '../../utils/formatters.js';
 import { DashboardLayout } from '../../components/layout/DashboardLayout.jsx';
 import { ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { DashboardCard, StatCard } from '../../components/ui/DashboardCards.jsx';
+import { DashboardWidget } from '../../components/ui/DashboardWidget.jsx';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 
@@ -26,25 +27,33 @@ export default function OrganizerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [evs, regList] = await Promise.all([
-        api.getOrganizerEvents(user.id),
-        api.getOrganizerRegistrations(user.id),
-      ]);
-      setEvents(evs);
-      setRegs(regList);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [user.id]);
+  const loadData = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
+      }
+      try {
+        const [evs, regList] = await Promise.all([
+          api.getOrganizerEvents(user.id),
+          api.getOrganizerRegistrations(user.id),
+        ]);
+        setEvents(evs);
+        setRegs(regList);
+      } catch (err) {
+        if (!silent) setError(err.message);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [user.id]
+  );
 
   useEffect(() => {
-    loadData();
+    loadData(false);
+    return subscribeStore(() => {
+      loadData(true);
+    });
   }, [loadData]);
 
   const publishedCount = events.filter((e) => e.status === EVENT_STATUS.PUBLISHED).length;
@@ -109,10 +118,18 @@ export default function OrganizerDashboard() {
           />
         </div>
 
+        <DashboardWidget
+          registrations={regs}
+          events={events}
+          loading={loading}
+          error={error}
+          onRetry={() => loadData(false)}
+        />
+
         {loading ? (
           <LoadingSkeleton variant="table" count={4} />
         ) : error ? (
-          <ErrorState description={error} onRetry={loadData} />
+          <ErrorState description={error} onRetry={() => loadData(false)} />
         ) : (
           <div className="grid-2">
             <DashboardCard

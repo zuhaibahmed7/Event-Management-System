@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
@@ -22,7 +22,7 @@ import {
   Ticket,
   Users,
 } from 'lucide-react';
-import { BRAND } from '../../config/brand.js';
+import { BRAND, USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { fadeUpViewport, useMotionPreference } from '../../motion/presets.js';
@@ -33,6 +33,7 @@ import { GlowOrbs, ParticleDots } from '../../components/backgrounds/PageBackgro
 import { Footer } from '../../components/layout/Footer.jsx';
 import { ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { StatCard } from '../../components/ui/DashboardCards.jsx';
+import { ErrorBoundary, lazyWithRetry } from '../../components/ui/ErrorBoundary.jsx';
 import { EventCard } from '../../components/ui/EventCard.jsx';
 import { LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
 import { CustomSelect } from '../../components/ui/FormControls.jsx';
@@ -40,7 +41,7 @@ import { Tabs } from '../../components/ui/SearchFilterPagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { CampusMapSvg } from '../../components/ui/CampusMapSvg.jsx';
 
-const HeroScene3D = lazy(() => import('../../components/backgrounds/HeroScene3D.jsx'));
+const HeroScene3D = lazyWithRetry(() => import('../../components/backgrounds/HeroScene3D.jsx'));
 
 const CATEGORY_ICONS = {
   Seminar: Mic2,
@@ -113,6 +114,8 @@ const FEATURE_TABS = [
     ],
     ctaLabel: 'Open Organizer Studio',
     ctaTo: '/organizer',
+    requiredRole: USER_ROLES.ORGANIZER,
+    presetKey: 'organizer',
   },
   {
     key: 'admins',
@@ -126,6 +129,8 @@ const FEATURE_TABS = [
     ],
     ctaLabel: 'Explore Admin Console',
     ctaTo: '/admin',
+    requiredRole: USER_ROLES.ADMIN,
+    presetKey: 'admin',
   },
 ];
 
@@ -169,7 +174,7 @@ function getMonthDay(dateStr) {
 
 export default function Landing() {
   const { reduced } = useMotionPreference();
-  const { isGuest, user } = useAuth();
+  const { isGuest, user, switchDemoRole } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -290,19 +295,49 @@ export default function Landing() {
   const activeAudience = FEATURE_TABS.find((t) => t.key === audienceTab) || FEATURE_TABS[0];
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
 
+  const myPortalPath =
+    user?.role === USER_ROLES.ADMIN
+      ? '/admin'
+      : user?.role === USER_ROLES.ORGANIZER
+        ? '/organizer'
+        : '/attendee';
+
+  const handleAudienceCta = async (audienceItem) => {
+    if (!audienceItem.requiredRole) {
+      navigate(audienceItem.ctaTo);
+      return;
+    }
+    if (
+      user?.role === audienceItem.requiredRole &&
+      (audienceItem.requiredRole !== USER_ROLES.ORGANIZER || user.organizerApproved)
+    ) {
+      navigate(audienceItem.ctaTo);
+      return;
+    }
+    const switched = await switchDemoRole(audienceItem.presetKey);
+    showToast({
+      title: `Switched to ${audienceItem.label.replace(/^For\s+/i, '')} Demo`,
+      description: `Previewing as ${switched.name}.`,
+      type: 'info',
+    });
+    navigate(audienceItem.ctaTo);
+  };
+
   return (
     <div className="landing-root">
       {/* =========================================================
           1. 3D HERO SECTION
          ========================================================= */}
       <section ref={heroRef} className="hero-section">
-        <Suspense fallback={<HeroFallbackBackground />}>
-          <HeroScene3D
-            reducedMotion={reduced}
-            heroRef={heroRef}
-            scrollProgress={scrollProgress}
-          />
-        </Suspense>
+        <ErrorBoundary fallback={<HeroFallbackBackground />}>
+          <Suspense fallback={<HeroFallbackBackground />}>
+            <HeroScene3D
+              reducedMotion={reduced}
+              heroRef={heroRef}
+              scrollProgress={scrollProgress}
+            />
+          </Suspense>
+        </ErrorBoundary>
         <GlowOrbs intensity={0.7} />
         <ParticleDots />
 
@@ -346,7 +381,7 @@ export default function Landing() {
                   <span>Explore Events</span>
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <Link to={isGuest ? '/signup' : '/events'} className="btn btn-lg btn-ghost">
+                <Link to={isGuest ? '/signup' : myPortalPath} className="btn btn-lg btn-ghost">
                   <span>{isGuest ? 'Get Started' : 'My Campus Portal'}</span>
                 </Link>
               </div>
@@ -915,10 +950,14 @@ export default function Landing() {
                     ))}
                   </ul>
                   <div>
-                    <Link to={activeAudience.ctaTo} className="btn btn-primary">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => handleAudienceCta(activeAudience)}
+                    >
                       <span>{activeAudience.ctaLabel}</span>
                       <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
+                    </button>
                   </div>
                 </div>
 
