@@ -57,7 +57,7 @@ export default function Signup() {
           <p style={{ color: 'var(--accent-highlight)', fontWeight: 700, marginBottom: 8 }}>
             Join {BRAND.name}
           </p>
-          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 800, maxWidth: '16ch' }}>
+          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 600, maxWidth: '16ch' }}>
             Register as a student or society organizer.
           </h2>
         </div>
@@ -70,7 +70,7 @@ export default function Signup() {
       <section className="auth-form-panel">
         <div className="auth-form-card">
           <div style={{ marginBottom: 20 }}>
-            <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 800 }}>Create account</h1>
+            <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 600 }}>Create account</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)', marginTop: 4 }}>
               Choose Attendee to register for events, or Organizer to host them.
             </p>

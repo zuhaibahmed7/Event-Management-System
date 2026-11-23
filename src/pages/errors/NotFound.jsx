@@ -12,7 +12,7 @@ export default function NotFound() {
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="state-box" style={{ maxWidth: 580, marginInline: 'auto' }}>
             <span className="status-badge status-badge--info">404 · Page not found</span>
-            <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 800 }}>
+            <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 600 }}>
               This campus route does not exist.
             </h1>
             <p style={{ color: 'var(--text-secondary)', maxWidth: '42ch' }}>

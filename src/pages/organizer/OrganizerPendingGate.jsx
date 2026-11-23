@@ -37,7 +37,7 @@ export default function OrganizerPendingGate() {
           label={isRejected ? 'Application Declined' : 'Approval Pending'}
         />
 
-        <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 800 }}>
+        <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 600 }}>
           {isRejected
             ? 'Organizer access was declined'
             : 'Your organizer account is awaiting administrator approval'}

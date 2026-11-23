@@ -76,7 +76,7 @@ export default function Forbidden() {
               <ShieldAlert size={24} />
             </div>
             <span className="status-badge status-badge--error">403 · Access restricted</span>
-            <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 800 }}>
+            <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 600 }}>
               You do not have permission to view this portal.
             </h1>
             <p style={{ color: 'var(--text-secondary)', maxWidth: '46ch' }}>

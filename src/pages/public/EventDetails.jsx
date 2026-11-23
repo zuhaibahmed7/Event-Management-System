@@ -21,7 +21,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api, subscribeStore } from '../../services/api.js';
 import { formatDate, formatDateTime, formatTimeRange } from '../../utils/formatters.js';
-import { FloatingShapes, MeshGradient } from '../../components/backgrounds/PageBackgrounds.jsx';
+import { MeshGradient } from '../../components/backgrounds/PageBackgrounds.jsx';
 import { Footer } from '../../components/layout/Footer.jsx';
 import { Breadcrumbs, ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { EventBanner } from '../../components/ui/EventCard.jsx';
@@ -446,7 +446,6 @@ export default function EventDetails() {
     <>
       <main className="page-wrap">
         <MeshGradient />
-        <FloatingShapes />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <Breadcrumbs
             items={[
@@ -574,7 +573,7 @@ export default function EventDetails() {
 
                 {/* Right: Seat Status, Registration Action & Social Share */}
                 <div className="stack-v" style={{ gap: 20 }}>
-                  <aside className="card card--glow stack-v" style={{ gap: 18 }}>
+                  <aside className="card stack-v" style={{ gap: 18 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <h2 style={{ fontSize: 'var(--text-h3)', fontWeight: 700 }}>Registration</h2>
                       <StatusBadge

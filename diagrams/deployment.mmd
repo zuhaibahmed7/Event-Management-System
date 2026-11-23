@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph Client[Client Browser]
+        direction LR
+        ViteDev[Vite dev server (port 3000)\nor Production build]
+        Browser[Chrome / Edge / Safari]
+    end
+
+    subgraph Server[Node/Express Server\n(src/services/api.js mock)]
+        direction LR
+        APIEndpoint[REST API endpoints]\n— in-memory store\n— delay(300-620ms) latency
+        Auth[Auth middleware: login/session]\n— RequireRole guards
+        Latency[Latency simulator]\n— configurable 300-620ms
+    end
+
+    subgraph LocalDB[(MySQL — local development)]
+        direction LR
+        Schema[Schema: users, venues, categories,
+               events, registrations, notifications,\n auditLog, reminders, waitlist]
+        JDBC[ node mysql2 / knex connector ]
+    end
+
+    Browser -->|HTTPS/HTTP| APIEndpoint
+    APIEndpoint <-->|parameterized SQL| JDBC
+    JDBC <-->|read/write| Schema
+    APIEndpoint -->|SMTP send mail request| SMTP[SMTP Service\n(planned / not implemented)]

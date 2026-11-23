@@ -148,7 +148,7 @@ h4,
   top: -100px;
   left: var(--space-4);
   z-index: 200;
-  background: var(--gradient-brand);
+  background-color: var(--accent-primary);
   color: var(--text-on-primary);
   font-weight: 700;
   font-size: var(--text-label);

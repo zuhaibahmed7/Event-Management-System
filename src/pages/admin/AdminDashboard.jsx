@@ -118,7 +118,7 @@ export default function AdminDashboard() {
                       }}
                     >
                       <StatusBadge status={row.status} />
-                      <span className="tabular-nums" style={{ fontWeight: 800, fontSize: '1.1rem' }}>
+                      <span className="tabular-nums" style={{ fontWeight: 600, fontSize: '1.1rem' }}>
                         {row.count}
                       </span>
                     </div>

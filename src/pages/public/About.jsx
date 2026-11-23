@@ -12,7 +12,7 @@ export default function About() {
         <MeshGradient />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="stack-v" style={{ gap: 32 }}>
-            <section className="card card--glow" style={{ padding: 'var(--space-10)' }}>
+            <section className="card" style={{ padding: 'var(--space-10)' }}>
               <p style={{ color: 'var(--accent-highlight)', fontWeight: 700, marginBottom: 8 }}>
                 About {BRAND.name}
               </p>

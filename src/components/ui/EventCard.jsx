@@ -1,63 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react';
-import { useMotionPreference } from '../../motion/presets.js';
 import { formatDate, formatShortDate, formatTimeRange } from '../../utils/formatters.js';
 import { ProgressBar } from './BasicPrimitives.jsx';
 import { EventCoverArt } from './EventCoverArt.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
-function highlightText(text, query) {
-  const source = String(text || '');
-  const terms = String(query || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (terms.length === 0 || !source) return source;
-  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
-  const parts = source.split(regex);
-  if (parts.length <= 1) return source;
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? (
-      <mark key={`${idx}-${part}`} className="search-highlight">
-        {part}
-      </mark>
-    ) : (
-      part
-    )
-  );
-}
-
-export function EventCard({ event, actionSlot, tilt = false, to, searchQuery = '' }) {
-  const { reduced } = useMotionPreference();
-  const [tiltStyle, setTiltStyle] = useState({ rotateX: 0, rotateY: 0 });
+export function EventCard({ event, actionSlot, to }) {
   const detailPath = to || `/events/${event.id}`;
 
-  const handleMove = (e) => {
-    if (!tilt || reduced) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTiltStyle({ rotateX: -y * 7, rotateY: x * 7 });
-  };
-
-  const resetTilt = () => setTiltStyle({ rotateX: 0, rotateY: 0 });
-
   return (
-    <motion.article
+    <article
       className="event-card"
-      onMouseMove={handleMove}
-      onMouseLeave={resetTilt}
-      animate={
-        tilt && !reduced
-          ? { rotateX: tiltStyle.rotateX, rotateY: tiltStyle.rotateY }
-          : undefined
-      }
-      whileHover={reduced ? undefined : { y: -4 }}
-      transition={{ duration: 0.2 }}
-      style={{ transformStyle: 'preserve-3d' }}
     >
       <Link to={detailPath} className="event-card-media" aria-label={`View ${event.title}`}>
         <div className="event-card-media-inner">
@@ -79,10 +33,10 @@ export function EventCard({ event, actionSlot, tilt = false, to, searchQuery = '
         </div>
 
         <Link to={detailPath} className="event-card-title">
-          {highlightText(event.title, searchQuery)}
+          {event.title}
         </Link>
 
-        <p className="event-card-desc">{highlightText(event.description, searchQuery)}</p>
+        <p className="event-card-desc">{event.description}</p>
 
         <div className="event-card-info-list">
           <div className="event-card-info-item">
@@ -124,7 +78,7 @@ export function EventCard({ event, actionSlot, tilt = false, to, searchQuery = '
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -155,7 +109,7 @@ export function EventBanner({ event, actions }) {
           <span aria-hidden="true">·</span>
           <span>{event.organizerName}</span>
         </div>
-        <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 800, maxWidth: '28ch', color: 'var(--banner-text)' }}>
+        <h1 style={{ fontSize: 'var(--text-h1)', fontWeight: 600, maxWidth: '28ch', color: 'var(--banner-text)' }}>
           {event.title}
         </h1>
         <div

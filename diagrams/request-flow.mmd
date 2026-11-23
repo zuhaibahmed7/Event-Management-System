@@ -1,0 +1,44 @@
+sequenceDiagram
+    participant A as Attendee (Browser)
+    participant R as React Frontend
+    participant API as api.js (in-memory store)
+    participant DB as MySQL (planned)
+    participant EM as SMTP Email
+
+    A->>R: Clicks "Register" on event page
+    R->>A: Show registration form
+    A->>R: Submits name, email, department
+    R->>A: Validate form fields
+    R->>A: Check if user is logged in (AuthContext)
+    alt Not logged in
+        R->>A: Redirect to /login
+        A->>R: Login credentials submitted
+        R->>API: POST /auth/login
+        API-->>R: Return cloned user object
+        R->>A: Set user state → isGuest = false
+    end
+
+    R->>API: POST /registrations (eventId, userId)
+    API->>API: delay(300-620ms) — simulate network
+    API->>API: Validate: registration deadline passed?, seats available?, already registered?
+    alt Validation fails
+        API-->>R: Throw error (message)
+        R->>A: Show error toast
+    else Seats available / not registered
+        API->>API: Check venue clash (detectVenueClash) — instant
+        API->>API: Create registration with status PENDING
+        API->>API: Enrich registration with event + user details
+        API->>DB: INSERT INTO registrations (simulated)
+        API->>API: emitChange() — broadcast to all listeners
+        R->>A: Show success state, "Pending approval" message
+        alt Organizer requires approval (isOrg)
+            API->>API: Push notification to admins: "New organizer approval request"
+            A->>A: Admin receives notification
+            Admin->>API: POST /admin/approvals (approve/reject)
+            API->>API: Update registration status to APPROVED/REJECTED
+            API->>API: Push notification to attendee
+            API->>EM: Simulated: "Decision email queued for {email}"
+        end
+        API-->>R: Return registration confirmation (status, reference)
+        R->>A: Show success / wait for approval
+    end

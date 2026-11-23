@@ -1,0 +1,64 @@
+flowchart LR
+    %% Users
+    subgraph Users
+        direction LR
+        Guest[Guest / Visitor]
+        Attendee[Attendee]
+        Organizer[Organizer]
+        Admin[Administrator]
+    end
+
+    %% Frontend
+    subgraph Frontend[Frontend (React + Vite)]
+        direction LR
+        App[App.jsx — Router, Providers]
+        Pages[Pages / Routes]
+            Public[Public: Landing, Explore, Event Details, About]
+            Auth[Auth: Login, Signup, Forgot Password]
+            Attd[Attendee: Dashboard, Browse, My Regs, Profile, Notifications]
+            Org[Organizer: Dashboard, Events, Reports, Attendance]
+            Adm[Admin: Dashboard, Users, Events, Venues, Categories, Reports, Audit]
+        Shared[Shared UI Components]
+            UC[ui/ EventCard, SearchFilterPagination, FormControls, ErrorBoundary, DashboardWidget, etc.]
+            LC[layout/ DashboardLayout, Navbar, Sidebar, Footer, RouteGuards/RequireRole]
+            BC[backgrounds/ 3D Hero/Auth scenes]
+    end
+
+    %% API Service (mock REST over HTTP)
+    subgraph API[API Service (src/services/api.js — in-memory store)]
+        direction LR
+        AuthAPI[/auth, /signup, /login, /logout\nUsers: /users, /profile, /toggle-active]
+        MetaAPI[/venues, /categories\nGet metadata, Admin: save/toggle]
+        EventAPI[/events, /public-events, /event/:id\nCreate, enrich, venue-clash detection]
+        RegAPI[/registrations, /organizer-registrations\nRegister, review, attendance, QR check-in]
+        NotifAPI[/notifications, /reminders\nGet, schedule, process due, mark read]
+        ReportAPI[/reports, /audit-log, /archival-export\nSystem reports, audit trail, PDF export]
+        WaitAPI[/waitlist\nJoin, leave, status]
+    end
+
+    %% Database (in-memory store; planned MySQL)
+    subgraph DB[(Database)\n(in-memory JavaScript store)\n---Planned: MySQL---]
+        direction LR
+        UsersTbl[users table\n(SEED_USERS + runtime additions)\nPlanned: email, passwords, timestamps]
+        VenuesTbl[venues table\n(SEED_VENUES)\nPlanned: bookings, schedules]
+        CatsTbl[categories table\n(SEED_CATEGORIES)\nPlanned: hierarchies, approvals]
+        EventsTbl[events table\n(SEED_EVENTS)\nPlanned: timestamps, publishing workflow]
+        RegsTbl[registrations table\n(SEED_REGISTRATIONS)\nPlanned: extended fields, timestamps]
+        NotifTbl[notifications table\n(SEED_NOTIFICATIONS)\nPlanned: read status, preferences]
+        AuditTbl[auditLog table\n(SEED_AUDIT_LOG)\nPlanned: full immutability]
+        RemindersTbl[reminders table\n(SEED_REMINDERS)\nPlanned: delivery status, cron jobs]
+        WaitlistTbl[waitlist table\n(SEED_WAITLIST)\nPlanned: expiry, notification tracking]
+    end
+
+    %% External Services
+    subgraph Ext[External Services]
+        direction LR
+        SMTP[SMTP Email Service\n(planned / not implemented)\nemailSimulated in API]
+    end
+
+    %% Connections
+    Users -->|Roles & Actions| Frontend
+    Frontend -->|REST/JSON HTTP| API
+    API -->|parameterized SQL queries| DB
+    API -->|SMTP send mail request| Ext
+    DB -->|read/write data| API

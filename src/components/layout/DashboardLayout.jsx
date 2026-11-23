@@ -3,8 +3,6 @@ import { USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
   CurvedPatterns,
-  FloatingShapes,
-  GlowOrbs,
   GridGlow,
   MeshGradient,
 } from '../backgrounds/PageBackgrounds.jsx';
@@ -27,8 +25,6 @@ export function DashboardLayout({ breadcrumbs = [], children }) {
         )}
         {user.role === USER_ROLES.ATTENDEE && (
           <>
-            <GlowOrbs intensity={0.65} />
-            <FloatingShapes />
           </>
         )}
 

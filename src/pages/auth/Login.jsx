@@ -72,7 +72,7 @@ export default function Login() {
           <p style={{ color: 'var(--accent-highlight)', fontWeight: 700, marginBottom: 8 }}>
             {BRAND.name} Campus Portal
           </p>
-          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 800, maxWidth: '16ch' }}>
+          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 600, maxWidth: '16ch' }}>
             Every campus moment in one place.
           </h2>
         </div>
@@ -93,7 +93,7 @@ export default function Login() {
           animate={error ? 'shake' : 'idle'}
         >
           <div style={{ marginBottom: 22 }}>
-            <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 800 }}>Sign in</h1>
+            <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 600 }}>Sign in</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)', marginTop: 4 }}>
               {returnTo
                 ? 'Sign in to continue to your event registration.'

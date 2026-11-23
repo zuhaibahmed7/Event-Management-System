@@ -101,7 +101,7 @@ export default function RegistrationDetails() {
         ) : error || !reg ? (
           <ErrorState description={error} onRetry={loadReg} />
         ) : (
-          <div className="card card--glow stack-v" style={{ gap: 22 }}>
+          <div className="card stack-v" style={{ gap: 22 }}>
             <div
               style={{
                 display: 'flex',
@@ -123,7 +123,7 @@ export default function RegistrationDetails() {
                 >
                   Reference {reg.reference}
                 </div>
-                <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 800 }}>
+                <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 600 }}>
                   {reg.event?.title}
                 </h1>
               </div>

@@ -40,7 +40,7 @@ export default function ForgotPassword() {
           <p style={{ color: 'var(--accent-highlight)', fontWeight: 700, marginBottom: 8 }}>
             Account Recovery
           </p>
-          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 800, maxWidth: '16ch' }}>
+          <h2 style={{ fontSize: 'var(--text-h1)', fontWeight: 600, maxWidth: '16ch' }}>
             Regain access to your campus passes.
           </h2>
         </div>
@@ -57,7 +57,7 @@ export default function ForgotPassword() {
             <span>Back to sign in</span>
           </Link>
 
-          <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 800, marginBottom: 6 }}>
+          <h1 style={{ fontSize: 'var(--text-h2)', fontWeight: 600, marginBottom: 6 }}>
             Forgot password
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-label)', marginBottom: 20 }}>
