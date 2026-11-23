@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
   Calendar,
+  CalendarDays,
+  CalendarPlus,
   Check,
   ChevronDown,
   Clock,
@@ -19,7 +21,9 @@ import {
   Moon,
   ShieldCheck,
   Sun,
+  Ticket,
   UserCheck,
+  UserCog,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -30,6 +34,207 @@ import { useTheme } from '../../context/ThemeContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Avatar } from '../ui/BasicPrimitives.jsx';
 import { BrandLogo } from '../ui/BrandLogo.jsx';
+
+function getRoleMeta(user, isGuest) {
+  if (isGuest || !user) {
+    return {
+      label: 'Guest',
+      badgeTone: 'neutral',
+      dashboardHome: '/login',
+      profilePath: '/login',
+      notifTarget: '/login',
+    };
+  }
+  if (user.role === USER_ROLES.ADMIN) {
+    return {
+      label: 'Admin',
+      badgeTone: 'info',
+      dashboardHome: '/admin',
+      profilePath: '/admin/profile',
+      notifTarget: '/admin/approvals',
+    };
+  }
+  if (user.role === USER_ROLES.ORGANIZER) {
+    return {
+      label: user.organizerApproved ? 'Organizer' : 'Pending Org',
+      badgeTone: user.organizerApproved ? 'success' : 'warning',
+      dashboardHome: '/organizer',
+      profilePath: '/organizer/profile',
+      notifTarget: '/organizer',
+    };
+  }
+  return {
+    label: 'Attendee',
+    badgeTone: 'success',
+    dashboardHome: '/attendee',
+    profilePath: '/attendee/profile',
+    notifTarget: '/attendee/notifications',
+  };
+}
+
+function getRoleNavLinks(user, isGuest, location) {
+  const currentViewParam = new URLSearchParams(location.search).get('view');
+  const path = location.pathname;
+
+  const homeLink = {
+    label: 'Home',
+    to: '/',
+    icon: Home,
+    isActive: () => path === '/',
+  };
+
+  if (isGuest || !user) {
+    return [
+      homeLink,
+      {
+        label: 'Browse Events',
+        to: '/events',
+        icon: Compass,
+        isActive: () => path.startsWith('/events') && currentViewParam !== 'map',
+      },
+      {
+        label: 'Campus Map',
+        to: '/events?view=map',
+        icon: MapPin,
+        isActive: () => path === '/events' && currentViewParam === 'map',
+      },
+      {
+        label: 'About',
+        to: '/about',
+        icon: Info,
+        isActive: () => path.startsWith('/about'),
+      },
+    ];
+  }
+
+  if (user.role === USER_ROLES.ATTENDEE) {
+    return [
+      homeLink,
+      {
+        label: 'Browse Events',
+        to: '/attendee/browse',
+        icon: Compass,
+        isActive: () =>
+          path === '/attendee/browse' ||
+          (path.startsWith('/events') && currentViewParam !== 'map'),
+      },
+      {
+        label: 'Registrations',
+        to: '/attendee/registrations',
+        icon: Ticket,
+        isActive: () => path.startsWith('/attendee/registrations'),
+      },
+      {
+        label: 'Dashboard',
+        to: '/attendee',
+        icon: LayoutDashboard,
+        isActive: () =>
+          path === '/attendee' || path.startsWith('/attendee/notifications'),
+      },
+      {
+        label: 'Profile',
+        to: '/attendee/profile',
+        icon: UserCog,
+        isActive: () => path === '/attendee/profile',
+      },
+    ];
+  }
+
+  if (user.role === USER_ROLES.ORGANIZER) {
+    if (!user.organizerApproved) {
+      return [
+        homeLink,
+        {
+          label: 'Browse Events',
+          to: '/events',
+          icon: Compass,
+          isActive: () => path.startsWith('/events'),
+        },
+        {
+          label: 'Approval Status',
+          to: '/organizer',
+          icon: Clock,
+          isActive: () => path === '/organizer',
+        },
+        {
+          label: 'Profile',
+          to: '/organizer/profile',
+          icon: UserCog,
+          isActive: () => path === '/organizer/profile',
+        },
+      ];
+    }
+
+    return [
+      homeLink,
+      {
+        label: 'Browse Events',
+        to: '/events',
+        icon: Compass,
+        isActive: () => path.startsWith('/events'),
+      },
+      {
+        label: 'My Events',
+        to: '/organizer/events',
+        icon: CalendarDays,
+        isActive: () => path.startsWith('/organizer/events'),
+      },
+      {
+        label: 'Dashboard',
+        to: '/organizer',
+        icon: LayoutDashboard,
+        isActive: () =>
+          path === '/organizer' ||
+          path.startsWith('/organizer/registrations') ||
+          path.startsWith('/organizer/attendance') ||
+          path.startsWith('/organizer/reports') ||
+          path.startsWith('/organizer/analytics'),
+      },
+      {
+        label: 'Profile',
+        to: '/organizer/profile',
+        icon: UserCog,
+        isActive: () => path === '/organizer/profile',
+      },
+    ];
+  }
+
+  if (user.role === USER_ROLES.ADMIN) {
+    return [
+      homeLink,
+      {
+        label: 'Browse Events',
+        to: '/events',
+        icon: Compass,
+        isActive: () => path.startsWith('/events'),
+      },
+      {
+        label: 'Approvals',
+        to: '/admin/approvals',
+        icon: ShieldCheck,
+        isActive: () => path.startsWith('/admin/approvals'),
+      },
+      {
+        label: 'Dashboard',
+        to: '/admin',
+        icon: LayoutDashboard,
+        isActive: () =>
+          path === '/admin' ||
+          (path.startsWith('/admin/') &&
+            !path.startsWith('/admin/approvals') &&
+            !path.startsWith('/admin/profile')),
+      },
+      {
+        label: 'Profile',
+        to: '/admin/profile',
+        icon: UserCog,
+        isActive: () => path === '/admin/profile',
+      },
+    ];
+  }
+
+  return [homeLink];
+}
 
 export function Navbar() {
   const { user, isGuest, logout, switchDemoRole } = useAuth();
@@ -78,55 +283,11 @@ export function Navbar() {
     setDrawerOpen(false);
   }, [location.pathname, location.search]);
 
-  const dashboardHome =
-    user.role === USER_ROLES.ADMIN
-      ? '/admin'
-      : user.role === USER_ROLES.ORGANIZER
-        ? '/organizer'
-        : user.role === USER_ROLES.ATTENDEE
-          ? '/attendee'
-          : '/login';
-
-  const currentViewParam = new URLSearchParams(location.search).get('view');
-
-  const navLinks = [
-    {
-      label: 'Home',
-      to: '/',
-      icon: Home,
-      isActive: () => location.pathname === '/',
-    },
-    {
-      label: 'Events',
-      to: '/events',
-      icon: Calendar,
-      isActive: () =>
-        location.pathname.startsWith('/events') && currentViewParam !== 'map',
-    },
-    {
-      label: 'Campus Map',
-      to: '/events?view=map',
-      icon: MapPin,
-      isActive: () =>
-        location.pathname === '/events' && currentViewParam === 'map',
-    },
-    {
-      label: 'About',
-      to: '/about',
-      icon: Info,
-      isActive: () => location.pathname.startsWith('/about'),
-    },
-    ...(!isGuest
-      ? [
-          {
-            label: 'Dashboard',
-            to: dashboardHome,
-            icon: LayoutDashboard,
-            isActive: () => location.pathname.startsWith(dashboardHome),
-          },
-        ]
-      : []),
-  ];
+  const roleMeta = useMemo(() => getRoleMeta(user, isGuest), [user, isGuest]);
+  const navLinks = useMemo(
+    () => getRoleNavLinks(user, isGuest, location),
+    [user, isGuest, location]
+  );
 
   const activePresetKey = isGuest
     ? 'guest'
@@ -137,6 +298,7 @@ export function Navbar() {
   const handleRoleSwitch = async (preset) => {
     const switched = await switchDemoRole(preset.key);
     setMenuOpen(false);
+    setDrawerOpen(false);
     showToast({
       title: `Switched to ${preset.label}`,
       description: preset.description,
@@ -148,8 +310,13 @@ export function Navbar() {
     else navigate('/');
   };
 
-  const notifTarget =
-    user.role === USER_ROLES.ATTENDEE ? '/attendee/notifications' : dashboardHome;
+  const handleSignOut = () => {
+    logout();
+    setMenuOpen(false);
+    setDrawerOpen(false);
+    navigate('/');
+    showToast({ title: 'Signed out', type: 'info' });
+  };
 
   return (
     <header className="navbar" data-scrolled={scrolled}>
@@ -160,7 +327,7 @@ export function Navbar() {
             <BrandLogo size="md" />
           </Link>
 
-          {/* Zone 2: Primary Navigation Links */}
+          {/* Zone 2: Role-Adaptive Primary Navigation Links */}
           <nav className="navbar-links" aria-label="Primary navigation">
             {navLinks.map((link) => {
               const active = link.isActive();
@@ -188,7 +355,7 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Zone 3: Actions & Profile Menu */}
+          {/* Zone 3: Actions & Profile Management Menu */}
           <div className="navbar-actions">
             <button
               type="button"
@@ -200,9 +367,9 @@ export function Navbar() {
               {isLight ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
             </button>
 
-            {!isGuest && (
+            {!isGuest ? (
               <Link
-                to={notifTarget}
+                to={roleMeta.notifTarget}
                 className="btn-icon notif-bell-btn"
                 aria-label={`Notifications (${unreadCount} unread)`}
               >
@@ -210,6 +377,11 @@ export function Navbar() {
                 {unreadCount > 0 && (
                   <span className="notif-badge tabular-nums">{unreadCount}</span>
                 )}
+              </Link>
+            ) : (
+              <Link to="/login" className="btn btn-sm btn-ghost navbar-signin-btn">
+                <LogIn size={15} aria-hidden="true" />
+                <span>Sign in</span>
               </Link>
             )}
 
@@ -221,14 +393,18 @@ export function Navbar() {
                 className="profile-trigger"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
+                aria-label={isGuest ? 'Account and role menu' : `${user.name} account menu`}
                 onClick={() => setMenuOpen((o) => !o)}
               >
                 <Avatar name={isGuest ? 'Guest' : user.name} size="sm" />
                 <span
                   className="profile-trigger-label"
-                  style={{ maxWidth: 118, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                  style={{ maxWidth: 112, overflow: 'hidden', textOverflow: 'ellipsis' }}
                 >
-                  {isGuest ? 'Demo & Sign In' : (user?.name || 'User').split(' ')[0]}
+                  {isGuest ? 'Guest' : (user?.name || 'User').split(' ')[0]}
+                </span>
+                <span className={`navbar-role-tag navbar-role-tag--${roleMeta.badgeTone}`}>
+                  {roleMeta.label}
                 </span>
                 <ChevronDown
                   size={15}
@@ -254,18 +430,41 @@ export function Navbar() {
                           <Avatar name={user.name} size="sm" />
                           <div className="dropdown-user-meta">
                             <div className="dropdown-user-name">{user.name}</div>
-                            <div className="dropdown-user-org">{user.organization}</div>
+                            <div className="dropdown-user-org">
+                              {roleMeta.label} · {user.organization}
+                            </div>
                           </div>
                         </div>
+
                         <Link
-                          to={dashboardHome}
+                          to={roleMeta.profilePath}
                           className="dropdown-item dropdown-item--action"
                           role="menuitem"
                           onClick={() => setMenuOpen(false)}
                         >
-                          <span>Open Dashboard</span>
+                          <span>Profile Management</span>
+                          <UserCog size={15} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          to={roleMeta.dashboardHome}
+                          className="dropdown-item dropdown-item--action"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          <span>Open {roleMeta.label} Portal</span>
                           <UserCheck size={15} aria-hidden="true" />
                         </Link>
+                        {user.role === USER_ROLES.ORGANIZER && user.organizerApproved && (
+                          <Link
+                            to="/organizer/events/new"
+                            className="dropdown-item dropdown-item--action"
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            <span>Create New Event</span>
+                            <CalendarPlus size={15} aria-hidden="true" />
+                          </Link>
+                        )}
                         <div className="dropdown-divider" />
                       </>
                     ) : (
@@ -273,7 +472,7 @@ export function Navbar() {
                         <div className="dropdown-user-card">
                           <Avatar name="Guest" size="sm" />
                           <div className="dropdown-user-meta">
-                            <div className="dropdown-user-name">Guest Preview</div>
+                            <div className="dropdown-user-name">Guest Visitor</div>
                             <div className="dropdown-user-org">{BRAND.shortUniversity} Event Portal</div>
                           </div>
                         </div>
@@ -348,12 +547,7 @@ export function Navbar() {
                         type="button"
                         className="dropdown-item"
                         role="menuitem"
-                        onClick={() => {
-                          logout();
-                          setMenuOpen(false);
-                          navigate('/');
-                          showToast({ title: 'Signed out', type: 'info' });
-                        }}
+                        onClick={handleSignOut}
                       >
                         <span>Sign out</span>
                         <LogOut size={15} aria-hidden="true" />
@@ -411,7 +605,20 @@ export function Navbar() {
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
-              <nav className="mobile-nav-list">
+
+              <div className="dropdown-user-card" style={{ marginBottom: 0 }}>
+                <Avatar name={isGuest ? 'Guest' : user.name} size="sm" />
+                <div className="dropdown-user-meta">
+                  <div className="dropdown-user-name">
+                    {isGuest ? 'Guest Visitor' : user.name}
+                  </div>
+                  <div className="dropdown-user-org">
+                    {roleMeta.label} · {isGuest ? BRAND.shortUniversity : user.organization}
+                  </div>
+                </div>
+              </div>
+
+              <nav className="mobile-nav-list" aria-label="Mobile navigation">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
                   return (
@@ -426,7 +633,7 @@ export function Navbar() {
                     </Link>
                   );
                 })}
-                {isGuest && (
+                {isGuest ? (
                   <>
                     <Link to="/login" className="mobile-nav-link">
                       <LogIn size={16} aria-hidden="true" />
@@ -437,6 +644,16 @@ export function Navbar() {
                       <span>Create account</span>
                     </Link>
                   </>
+                ) : (
+                  <button
+                    type="button"
+                    className="mobile-nav-link"
+                    style={{ width: '100%', textAlign: 'left', background: 'transparent', border: 'none' }}
+                    onClick={handleSignOut}
+                  >
+                    <LogOut size={16} aria-hidden="true" />
+                    <span>Sign out</span>
+                  </button>
                 )}
               </nav>
             </motion.div>
@@ -446,3 +663,4 @@ export function Navbar() {
     </header>
   );
 }
+

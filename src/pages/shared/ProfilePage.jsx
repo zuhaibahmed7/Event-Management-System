@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -16,6 +16,12 @@ export default function ProfilePage() {
   const [department, setDepartment] = useState(user.department || '');
   const [organization, setOrganization] = useState(user.organization || '');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setName(user.name || '');
+    setDepartment(user.department || '');
+    setOrganization(user.organization || '');
+  }, [user.id, user.name, user.department, user.organization]);
 
   const portalLabel =
     user.role === USER_ROLES.ADMIN
