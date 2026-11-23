@@ -30,6 +30,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { fadeUpViewport, useMotionPreference } from '../../motion/presets.js';
 import { api } from '../../services/api.js';
 import { formatShortDate, formatTimeRange } from '../../utils/formatters.js';
+import { CategoryEventsTabs } from '../../components/public/CategoryEventsTabs.jsx';
 import { Hero } from '../../components/public/Hero.jsx';
 import { Footer } from '../../components/layout/Footer.jsx';
 import { ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
@@ -362,9 +363,19 @@ export default function Landing() {
       </motion.section>
 
       {/* =========================================================
-          4. BENTO CATEGORIES GRID
+          4. TABBED CATEGORY EVENT FILTER
          ========================================================= */}
-      <motion.section className="landing-section landing-section--banded" {...(reduced ? {} : fadeUpViewport)}>
+      <CategoryEventsTabs
+        events={events}
+        categories={categories}
+        loading={loading}
+        categoryIcons={CATEGORY_ICONS}
+      />
+
+      {/* =========================================================
+          5. BENTO CATEGORIES GRID
+         ========================================================= */}
+      <motion.section className="landing-section" {...(reduced ? {} : fadeUpViewport)}>
         <div className="container">
           <div className="section-header">
             <div>

@@ -488,6 +488,21 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.category-tabs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.category-tabs-meta {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 .section-header {
   display: flex;
   align-items: flex-end;
