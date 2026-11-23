@@ -672,7 +672,21 @@
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1160px) {
+  .navbar-inner {
+    gap: var(--space-3);
+  }
+
+  .navbar-link {
+    padding: 7px 10px;
+  }
+
+  .navbar-role-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
   .navbar-links {
     display: none;
   }

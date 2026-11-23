@@ -338,6 +338,7 @@ export function Navbar() {
                   to={link.to}
                   className="navbar-link"
                   data-active={active}
+                  aria-current={active ? 'page' : undefined}
                 >
                   {active && (
                     <motion.span
@@ -621,18 +622,30 @@ export function Navbar() {
               <nav className="mobile-nav-list" aria-label="Mobile navigation">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
+                  const active = link.isActive();
                   return (
                     <Link
                       key={link.to}
                       to={link.to}
                       className="mobile-nav-link"
-                      data-active={link.isActive()}
+                      data-active={active}
+                      aria-current={active ? 'page' : undefined}
                     >
                       <Icon size={16} aria-hidden="true" />
                       <span>{link.label}</span>
                     </Link>
                   );
                 })}
+                {!isGuest && user.role === USER_ROLES.ORGANIZER && user.organizerApproved && (
+                  <Link
+                    to="/organizer/events/new"
+                    className="mobile-nav-link"
+                    data-active={location.pathname === '/organizer/events/new'}
+                  >
+                    <CalendarPlus size={16} aria-hidden="true" />
+                    <span>Create New Event</span>
+                  </Link>
+                )}
                 {isGuest ? (
                   <>
                     <Link to="/login" className="mobile-nav-link">
