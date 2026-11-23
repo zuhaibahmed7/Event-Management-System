@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
@@ -14,38 +14,31 @@ import {
   Cpu,
   Dumbbell,
   Layers,
-  LayoutDashboard,
   LogIn,
   MapPin,
   Mic2,
   Palette,
   Quote,
-  Search,
   Sparkles,
   Ticket,
   UserPlus,
   Users,
 } from 'lucide-react';
-import { BRAND, USER_ROLES } from '../../config/brand.js';
+import { USER_ROLES } from '../../config/brand.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { fadeUpViewport, useMotionPreference } from '../../motion/presets.js';
 import { api } from '../../services/api.js';
 import { formatShortDate, formatTimeRange } from '../../utils/formatters.js';
-import { HeroFallbackBackground } from '../../components/backgrounds/HeroScene3D.jsx';
-import { GlowOrbs, ParticleDots } from '../../components/backgrounds/PageBackgrounds.jsx';
+import { Hero } from '../../components/public/Hero.jsx';
 import { Footer } from '../../components/layout/Footer.jsx';
 import { ProgressBar } from '../../components/ui/BasicPrimitives.jsx';
 import { StatCard } from '../../components/ui/DashboardCards.jsx';
-import { ErrorBoundary, lazyWithRetry } from '../../components/ui/ErrorBoundary.jsx';
 import { EventCard } from '../../components/ui/EventCard.jsx';
 import { LoadingSkeleton } from '../../components/ui/FeedbackStates.jsx';
-import { CustomSelect } from '../../components/ui/FormControls.jsx';
 import { Tabs } from '../../components/ui/SearchFilterPagination.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { CampusMapSvg } from '../../components/ui/CampusMapSvg.jsx';
-
-const HeroScene3D = lazyWithRetry(() => import('../../components/backgrounds/HeroScene3D.jsx'));
 
 const CATEGORY_ICONS = {
   Seminar: Mic2,
@@ -182,7 +175,6 @@ export default function Landing() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const heroRef = useRef(null);
   const howRef = useRef(null);
   const carouselRef = useRef(null);
 
@@ -191,14 +183,7 @@ export default function Landing() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Hero compact search state
-  const [keyword, setKeyword] = useState('');
-  const [catFilter, setCatFilter] = useState('');
-  const [dateFilter, setDateFilter] = useState('');
-
   // Interactive UI states
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [pointerShift, setPointerShift] = useState({ x: 0, y: 0 });
   const [audienceTab, setAudienceTab] = useState('attendees');
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [registeringId, setRegisteringId] = useState(null);
@@ -229,36 +214,6 @@ export default function Landing() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const maxH = Math.max(1, window.innerHeight * 1.4);
-      setScrollProgress(Math.min(1, window.scrollY / maxH));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (reduced) return;
-    const onMove = (e) => {
-      if (e.pointerType === 'touch') return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 12;
-      const y = (e.clientY / window.innerHeight - 0.5) * 10;
-      setPointerShift({ x, y });
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [reduced]);
-
-  const handleHeroSearch = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (keyword.trim()) params.set('q', keyword.trim());
-    if (catFilter) params.set('category', catFilter);
-    if (dateFilter) params.set('dateFrom', dateFilter);
-    navigate(`/events${params.toString() ? `?${params.toString()}` : ''}`);
-  };
 
   const handleQuickRegister = async (event) => {
     if (isGuest) {
@@ -293,18 +248,9 @@ export default function Landing() {
   };
 
   const featuredEvents = events.filter((e) => e.featured).slice(0, 6);
-  const previewCluster = events.slice(0, 3);
   const upcomingList = events.slice(0, 4);
-  const headlineWords = BRAND.tagline.split(' ');
   const activeAudience = FEATURE_TABS.find((t) => t.key === audienceTab) || FEATURE_TABS[0];
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
-
-  const myPortalPath =
-    user?.role === USER_ROLES.ADMIN
-      ? '/admin'
-      : user?.role === USER_ROLES.ORGANIZER
-        ? '/organizer'
-        : '/attendee';
 
   const handleAudienceCta = async (audienceItem) => {
     if (!audienceItem.requiredRole) {
@@ -332,246 +278,7 @@ export default function Landing() {
       {/* =========================================================
           1. 3D HERO SECTION
          ========================================================= */}
-      <section ref={heroRef} className="hero-section">
-        <ErrorBoundary fallback={<HeroFallbackBackground />}>
-          <Suspense fallback={<HeroFallbackBackground />}>
-            <HeroScene3D
-              reducedMotion={reduced}
-              heroRef={heroRef}
-              scrollProgress={scrollProgress}
-            />
-          </Suspense>
-        </ErrorBoundary>
-        <GlowOrbs intensity={0.7} />
-        <ParticleDots />
-
-        <div className="container">
-          <div className="hero-grid">
-            <motion.div
-              style={
-                reduced
-                  ? undefined
-                  : {
-                      transform: `translate3d(${pointerShift.x * 0.4}px, ${pointerShift.y * 0.4}px, 0)`,
-                      transition: 'transform 0.18s ease-out',
-                    }
-              }
-            >
-              <p className="hero-kicker">
-                <span className="hero-kicker-dot" aria-hidden="true" />
-                <span>
-                  {BRAND.university} · {BRAND.city}
-                </span>
-              </p>
-              <h1 className="hero-headline">
-                {headlineWords.map((word, idx) => (
-                  <motion.span
-                    key={word}
-                    initial={reduced ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.11, duration: 0.45 }}
-                    style={{ display: 'inline-block', marginRight: '0.26em' }}
-                    className={idx === 2 ? 'text-gradient' : undefined}
-                  >
-                    {word}
-                  </motion.span>
-                ))}
-              </h1>
-
-              <p className="hero-subheadline">{BRAND.subtitle}</p>
-
-              <div className="hero-ctas">
-                <Link to="/events" className="btn btn-lg btn-primary">
-                  <span>Explore Events</span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <Link to={isGuest ? '/signup' : myPortalPath} className="btn btn-lg btn-ghost">
-                  {isGuest ? (
-                    <UserPlus size={18} aria-hidden="true" />
-                  ) : (
-                    <LayoutDashboard size={18} aria-hidden="true" />
-                  )}
-                  <span>{isGuest ? 'Get Started' : 'My Campus Portal'}</span>
-                </Link>
-              </div>
-
-              {/* Compact Glass Search Bar */}
-              <form className="hero-search-bar glass-surface" onSubmit={handleHeroSearch}>
-                <div>
-                  <label htmlFor="hero-kw" className="sr-only">
-                    Search event keyword
-                  </label>
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                    <Search
-                      size={16}
-                      style={{ position: 'absolute', left: 12, color: 'var(--text-muted)' }}
-                      aria-hidden="true"
-                    />
-                    <input
-                      id="hero-kw"
-                      type="text"
-                      className="form-control"
-                      style={{ paddingLeft: 36, minHeight: 42 }}
-                      placeholder="Search AI summit, CodeFest, cricket, debate..."
-                      value={keyword}
-                      onChange={(e) => setKeyword(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="hero-cat" className="sr-only">
-                    Event category
-                  </label>
-                  <CustomSelect
-                    id="hero-cat"
-                    aria-label="Event category"
-                    leadingIcon={Layers}
-                    placeholder="All categories"
-                    style={{ minHeight: 42 }}
-                    value={catFilter}
-                    onChange={(e) => setCatFilter(e.target.value)}
-                    options={categories.map((c) => ({ value: c.id, label: c.name }))}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="hero-date" className="sr-only">
-                    From date
-                  </label>
-                  <input
-                    id="hero-date"
-                    type="date"
-                    className="form-control"
-                    style={{ minHeight: 42 }}
-                    value={dateFilter}
-                    onChange={(e) => setDateFilter(e.target.value)}
-                  />
-                </div>
-
-                <button type="submit" className="btn btn-primary" style={{ minHeight: 42 }}>
-                  <Search size={16} aria-hidden="true" />
-                  <span>Find</span>
-                </button>
-              </form>
-
-              <div className="hero-trust-row">
-                <span className="hero-trust-item">
-                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                  <span>Instant seat confirmation</span>
-                </span>
-                <span className="hero-trust-item">
-                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                  <span>Automated venue clash guard</span>
-                </span>
-                <span className="hero-trust-item">
-                  <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                  <span>Smart waitlist & reminders</span>
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Floating Live Preview Card Cluster */}
-            <div
-              className="hero-preview-cluster"
-              style={
-                reduced
-                  ? undefined
-                  : {
-                      transform: `translate3d(${-pointerShift.x * 0.65}px, ${pointerShift.y * 0.65}px, 0)`,
-                      transition: 'transform 0.22s ease-out',
-                    }
-              }
-            >
-              <div className="hero-cluster-label">
-                <span>Upcoming Live Preview</span>
-                <Link
-                  to="/events?view=calendar"
-                  style={{
-                    color: 'var(--accent-highlight)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <Calendar size={13} aria-hidden="true" />
-                  <span>Calendar</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </Link>
-              </div>
-
-              {previewCluster.map((ev, idx) => (
-                <motion.div
-                  key={ev.id}
-                  className="preview-mini-card glass-surface"
-                  initial={reduced ? false : { opacity: 0, y: 20 }}
-                  animate={
-                    reduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          y: [0, idx % 2 === 0 ? -5 : 5, 0],
-                        }
-                  }
-                  transition={
-                    reduced
-                      ? undefined
-                      : {
-                          opacity: { duration: 0.45, delay: 0.2 + idx * 0.1 },
-                          y: { duration: 5 + idx, repeat: Infinity, ease: 'easeInOut' },
-                        }
-                  }
-                  whileHover={reduced ? undefined : { scale: 1.02, rotateY: -3 }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 10,
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: 'var(--text-caption)',
-                        color: 'var(--accent-highlight)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {ev.categoryName} · {formatShortDate(ev.date)}
-                    </span>
-                    <StatusBadge
-                      status={ev.isFull ? 'Warning' : ev.status}
-                      label={ev.isFull ? 'Full · Waitlist' : ev.status}
-                    />
-                  </div>
-                  <Link
-                    to={`/events/${ev.id}`}
-                    style={{ fontWeight: 700, fontSize: 'var(--text-h4)', color: 'var(--text-main)' }}
-                  >
-                    {ev.title}
-                  </Link>
-                  <div
-                    style={{
-                      fontSize: 'var(--text-caption)',
-                      color: 'var(--text-secondary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <MapPin size={13} aria-hidden="true" />
-                    <span>{ev.venueName}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{ev.startTime}</span>
-                  </div>
-                  <ProgressBar value={ev.seatsUsed} max={ev.seatLimit} />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero events={events} categories={categories} loading={loading} />
 
       {/* =========================================================
           2. PLATFORM STATISTICS (Computed from mock API)
