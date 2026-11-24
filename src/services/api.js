@@ -1811,6 +1811,139 @@ export const api = {
     return clone(store.auditLog);
   },
 
+  async getAdminDashboardSummary(adminUser) {
+    await delay();
+    if (!adminUser || adminUser.role !== USER_ROLES.ADMIN || adminUser.active === false) {
+      throw new Error('Administrator access is required to view admin dashboard metrics.');
+    }
+
+    const totalRegs = store.registrations.length;
+    const approvedRegs = store.registrations.filter((r) => r.status === REG_STATUS.APPROVED);
+    const pendingRegsCount = store.registrations.filter((r) => r.status === REG_STATUS.PENDING).length;
+    const rejectedRegsCount = store.registrations.filter((r) => r.status === REG_STATUS.REJECTED).length;
+    const cancelledRegsCount = store.registrations.filter((r) => r.status === REG_STATUS.CANCELLED).length;
+
+    const presentCount = approvedRegs.filter((r) => r.attendance === ATTENDANCE_STATUS.PRESENT).length;
+    const absentCount = approvedRegs.filter((r) => r.attendance === ATTENDANCE_STATUS.ABSENT).length;
+    const unmarkedCount = Math.max(0, approvedRegs.length - presentCount - absentCount);
+    const activeWaitlistCount = store.waitlist.filter(
+      (w) => w.status === 'Waiting' || w.status === 'Notified'
+    ).length;
+
+    const regsByStatus = Object.values(REG_STATUS).map((status) => {
+      const count = store.registrations.filter((r) => r.status === status).length;
+      return {
+        status,
+        count,
+        share: totalRegs > 0 ? Math.round((count / totalRegs) * 100) : 0,
+      };
+    });
+
+    const eventsByStatus = Object.values(EVENT_STATUS).map((status) => ({
+      status,
+      count: store.events.filter((e) => e.status === status).length,
+    }));
+
+    const pendingOrganizers = store.users
+      .filter(
+        (u) => u.role === USER_ROLES.ORGANIZER && !u.organizerApproved && u.organizerStatus !== 'Rejected'
+      )
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      .map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        organization: u.organization,
+        department: u.department,
+        organizerStatus: u.organizerStatus || 'Pending',
+        createdAt: u.createdAt,
+      }));
+
+    const approvedOrganizersCount = store.users.filter(
+      (u) => u.role === USER_ROLES.ORGANIZER && u.organizerApproved
+    ).length;
+    const rejectedOrganizersCount = store.users.filter(
+      (u) => u.role === USER_ROLES.ORGANIZER && u.organizerStatus === 'Rejected'
+    ).length;
+
+    const nowMs = Date.now();
+    const oneDayAgoMs = nowMs - 24 * 60 * 60 * 1000;
+    const sevenDaysAgoMs = nowMs - 7 * 24 * 60 * 60 * 1000;
+
+    let last24HoursCount = 0;
+    let last7DaysCount = 0;
+    const byRole = { Admin: 0, Organizer: 0, Other: 0 };
+    const actionCounts = new Map();
+
+    store.auditLog.forEach((entry) => {
+      const ts = new Date(entry.timestamp).getTime();
+      if (!Number.isNaN(ts)) {
+        if (ts >= oneDayAgoMs) last24HoursCount += 1;
+        if (ts >= sevenDaysAgoMs) last7DaysCount += 1;
+      }
+      if (entry.actorRole === 'Admin') byRole.Admin += 1;
+      else if (entry.actorRole === 'Organizer') byRole.Organizer += 1;
+      else byRole.Other += 1;
+
+      const actionName = entry.action || 'System Event';
+      actionCounts.set(actionName, (actionCounts.get(actionName) || 0) + 1);
+    });
+
+    const totalAudit = store.auditLog.length;
+    const topActions = Array.from(actionCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([action, count]) => ({
+        action,
+        count,
+        share: totalAudit > 0 ? Math.round((count / totalAudit) * 100) : 0,
+      }));
+
+    return {
+      totals: {
+        users: store.users.length,
+        activeUsers: store.users.filter((u) => u.active).length,
+        inactiveUsers: store.users.filter((u) => !u.active).length,
+        events: store.events.length,
+        publishedEvents: store.events.filter((e) => e.status === EVENT_STATUS.PUBLISHED).length,
+        draftEvents: store.events.filter((e) => e.status === EVENT_STATUS.DRAFT).length,
+        activeVenues: store.venues.filter((v) => v.active).length,
+        activeCategories: store.categories.filter((c) => c.active).length,
+        pendingOrganizers: pendingOrganizers.length,
+        approvedOrganizers: approvedOrganizersCount,
+        rejectedOrganizers: rejectedOrganizersCount,
+      },
+      registrationStats: {
+        total: totalRegs,
+        approved: approvedRegs.length,
+        pending: pendingRegsCount,
+        rejected: rejectedRegsCount,
+        cancelled: cancelledRegsCount,
+        activeSeats: approvedRegs.length + pendingRegsCount,
+        presentCount,
+        absentCount,
+        unmarkedCount,
+        waitlistCount: activeWaitlistCount,
+        approvalRate: totalRegs > 0 ? Math.round((approvedRegs.length / totalRegs) * 100) : 0,
+        attendanceRate:
+          approvedRegs.length > 0 ? Math.round((presentCount / approvedRegs.length) * 100) : 0,
+        byStatus: regsByStatus,
+      },
+      eventsByStatus,
+      pendingOrganizers,
+      auditSummary: {
+        totalEntries: totalAudit,
+        last24HoursCount,
+        last7DaysCount,
+        byRole,
+        distinctActionsCount: actionCounts.size,
+        topActions,
+        latestTimestamp: store.auditLog[0]?.timestamp || null,
+      },
+      recentAudit: clone(store.auditLog.slice(0, 6)),
+    };
+  },
+
   async getArchivalExportData(adminUser, { scopeLabel = 'Full System Audit Log & Event History', note = '' } = {}) {
     await delay();
     if (!adminUser || adminUser.role !== USER_ROLES.ADMIN) {
