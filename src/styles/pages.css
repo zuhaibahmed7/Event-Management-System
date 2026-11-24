@@ -829,6 +829,15 @@
 /* =========================================================
    Event Details Page
    ========================================================= */
+.event-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
 .event-detail-layout {
   display: grid;
   grid-template-columns: 1.45fr 0.95fr;
@@ -836,8 +845,104 @@
   align-items: start;
 }
 
+.event-detail-sidebar {
+  position: sticky;
+  top: calc(var(--navbar-height) + var(--space-4));
+}
+
+.event-meta-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.event-meta-chip {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.event-meta-chip-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.event-meta-chip-value {
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.event-venue-box {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.event-venue-facilities {
+  margin-top: 6px;
+  font-size: var(--text-caption);
+  color: var(--accent-secondary-text);
+  font-weight: 600;
+}
+
+.event-organizer-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.event-organizer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 6px;
+  font-size: var(--text-label);
+  color: var(--text-secondary);
+}
+
+.event-organizer-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--accent-highlight);
+}
+
+.event-organizer-email:hover {
+  text-decoration: underline;
+}
+
+.btn-spin {
+  animation: spin 0.9s linear infinite;
+}
+
 @media (max-width: 940px) {
   .event-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .event-detail-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .event-meta-highlights {
     grid-template-columns: 1fr;
   }
 }
