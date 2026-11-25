@@ -1,25 +1,68 @@
 flowchart LR
+    %% Client-Side Architecture
     subgraph Client[Client Browser]
         direction LR
         ViteDev[Vite dev server (port 3000)\nor Production build]
-        Browser[Chrome / Edge / Safari]
+        ReactApp[React + Vite Frontend]
+        LocalDB[In-Memory JavaScript Store\n(api.js — mock REST API)]
+        LocalStorage[localStorage \n(reminders, waitlist)]
     end
 
-    subgraph Server[Node/Express Server\n(src/services/api.js mock)]
+    %% Frontend Components
+    subgraph Frontend[Frontend Components]
         direction LR
-        APIEndpoint[REST API endpoints]\n— in-memory store\n— delay(300-620ms) latency
-        Auth[Auth middleware: login/session]\n— RequireRole guards
-        Latency[Latency simulator]\n— configurable 300-620ms
+        App[App.jsx — Router, Providers]
+        Pages[Pages / Routes]
+            Public[Public: Landing, Explore, Event Details, About]
+            Auth[Auth: Login, Signup, Forgot Password]
+            Attd[Attendee: Dashboard, Browse, My Regs, Profile, Notifications]
+            Org[Organizer: Dashboard, Events, Reports, Attendance]
+            Adm[Admin: Dashboard, Users, Events, Venues, Categories, Reports, Audit]
+        Shared[Shared UI Components]
+            UC[ui/ EventCard, SearchFilterPagination, FormControls, ErrorBoundary, DashboardWidget]
+            LC[layout/ DashboardLayout, Navbar, Sidebar, Footer, RouteGuards/RequireRole]
+            BC[backgrounds/ 3D Hero/Auth scenes]
     end
 
-    subgraph LocalDB[(MySQL — local development)]
+    %% Mock API Service
+    subgraph MockAPI[Mock REST API (src/services/api.js)]
         direction LR
-        Schema[Schema: users, venues, categories,
-               events, registrations, notifications,\n auditLog, reminders, waitlist]
-        JDBC[ node mysql2 / knex connector ]
+        AuthAPI[/auth, /signup, /login, /logout\nUsers: /users, /profile, /toggle-active]
+        MetaAPI[/venues, /categories\nGet metadata, Admin: save/toggle]
+        EventAPI[/events, /public-events, /event/:id\nCreate, enrich, venue-clash detection]
+        RegAPI[/registrations, /organizer-registrations\nRegister, review, attendance, QR check-in]
+        NotifAPI[/notifications, /reminders\nGet, schedule, process due, mark read]
+        ReportAPI[/reports, /audit-log, /archival-export\nSystem reports, audit trail, PDF export]
+        WaitAPI[/waitlist\nJoin, leave, status]
     end
 
-    Browser -->|HTTPS/HTTP| APIEndpoint
-    APIEndpoint <-->|parameterized SQL| JDBC
-    JDBC <-->|read/write| Schema
-    APIEndpoint -->|SMTP send mail request| SMTP[SMTP Service\n(planned / not implemented)]
+    %% Planned Backend (Future)
+    subgraph Future[Planned Backend (Future MySQL)]
+        direction LR
+        MySQL[(MySQL Database)\ncampus_event_hub DB]\n[schema.sql]
+        JDBC[node mysql2 / knex connector]
+        Triggers[Stored Procedures & Triggers]\n[database/schema.sql]
+    end
+
+    %% External Services (Planned)
+    subgraph Ext[External Services (Planned)]
+        direction LR
+        SMTP[SMTP Email Service\n(planned / not implemented)\nemailSimulated in API]
+    end
+
+    %% Connections
+    ViteDev -->|Serves| ReactApp
+    ReactApp -->|REST/JSON HTTP| MockAPI
+    MockAPI -->|read/write data| LocalDB
+    LocalDB -->|persists to| LocalStorage
+    ReactApp -->|HTTPS/HTTP| SMTP[SMTP Service\n(planned / not implemented)]
+
+    %% Future Migration Arrows
+    ReactApp -.->|Will connect to| MySQL
+    MockAPI -.->\n|Will be replaced by| JDBC
+    LocalStorage -.->\n|Will be replaced by| MySQL
+
+    style Client fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style MockAPI fill:#fff3e0,stroke:#fb8c00,stroke-width:2px
+    style Future fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,stroke-dasharray: 5 5
+    style Ext fill:#ffebee,stroke:#c62828,stroke-width:2px,stroke-dasharray: 5 5

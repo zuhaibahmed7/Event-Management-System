@@ -36,8 +36,8 @@ flowchart LR
         WaitAPI[/waitlist\nJoin, leave, status]
     end
 
-    %% Database (in-memory store; planned MySQL)
-    subgraph DB[(Database)\n(in-memory JavaScript store)\n---Planned: MySQL---]
+    %% Database (in-memory JavaScript store; planned MySQL schema.sql)
+    subgraph DB[(Database)\n(in-memory JavaScript store)\n---Planned: MySQL (database/schema.sql)---]
         direction LR
         UsersTbl[users table\n(SEED_USERS + runtime additions)\nPlanned: email, passwords, timestamps]
         VenuesTbl[venues table\n(SEED_VENUES)\nPlanned: bookings, schedules]
@@ -48,6 +48,7 @@ flowchart LR
         AuditTbl[auditLog table\n(SEED_AUDIT_LOG)\nPlanned: full immutability]
         RemindersTbl[reminders table\n(SEED_REMINDERS)\nPlanned: delivery status, cron jobs]
         WaitlistTbl[waitlist table\n(SEED_WAITLIST)\nPlanned: expiry, notification tracking]
+        Note[Reference: database/schema.sql\nMySQL 8.0+ schema with triggers,\nprocedures, and constraints]
     end
 
     %% External Services
@@ -59,6 +60,6 @@ flowchart LR
     %% Connections
     Users -->|Roles & Actions| Frontend
     Frontend -->|REST/JSON HTTP| API
-    API -->|parameterized SQL queries| DB
+    API -->|mock SQL queries\n(maps to database/schema.sql)| DB
     API -->|SMTP send mail request| Ext
     DB -->|read/write data| API
