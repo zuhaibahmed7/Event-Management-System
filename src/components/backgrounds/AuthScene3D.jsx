@@ -20,8 +20,7 @@ export function AuthScene3D() {
         viewBox="0 0 360 320"
         fill="none"
         style={{ width: '100%', maxWidth: 340, height: 'auto' }}
-        animate={reduced ? undefined : { y: [0, -8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        animate={reduced ? undefined : { y: 0 }}
       >
         <defs>
           <radialGradient id="authSphere" cx="35%" cy="30%" r="70%">

@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   MapPin,
   Search,
-  Sparkles,
   UserPlus,
   Users,
   X,
@@ -19,7 +18,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useMotionPreference } from '../../motion/presets.js';
 import { formatShortDate, formatTimeRange } from '../../utils/formatters.js';
 import { HeroFallbackBackground } from '../backgrounds/HeroScene3D.jsx';
-import { GlowOrbs, ParticleDots } from '../backgrounds/PageBackgrounds.jsx';
+import { ParticleDots } from '../backgrounds/PageBackgrounds.jsx';
 import { ProgressBar } from '../ui/BasicPrimitives.jsx';
 import { ErrorBoundary, lazyWithRetry } from '../ui/ErrorBoundary.jsx';
 import { EventCoverArt } from '../ui/EventCoverArt.jsx';
@@ -66,8 +65,8 @@ export function Hero({ events = [], categories = [], loading = false }) {
     if (reduced) return undefined;
     const onMove = (e) => {
       if (e.pointerType === 'touch') return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 12;
-      const y = (e.clientY / window.innerHeight - 0.5) * 10;
+      const x = (e.clientX / window.innerWidth - 0.5) * 6;
+      const y = (e.clientY / window.innerHeight - 0.5) * 5;
       setPointerShift({ x, y });
     };
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -136,7 +135,6 @@ export function Hero({ events = [], categories = [], loading = false }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.11, duration: 0.45 }}
                   style={{ display: 'inline-block', marginRight: '0.26em' }}
-                  className={idx === 2 ? 'text-gradient' : undefined}
                 >
                   {word}
                 </motion.span>
@@ -245,16 +243,12 @@ export function Hero({ events = [], categories = [], loading = false }) {
 
             <div className="hero-trust-row">
               <span className="hero-trust-item">
-                <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                <span>Instant seat confirmation</span>
+                <CheckCircle2 size={12} aria-hidden="true" />
+                <span>Seat confirmation</span>
               </span>
               <span className="hero-trust-item">
-                <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                <span>Automated venue clash guard</span>
-              </span>
-              <span className="hero-trust-item">
-                <CheckCircle2 size={14} style={{ color: 'var(--status-success-text)' }} aria-hidden="true" />
-                <span>Smart waitlist & reminders</span>
+                <CheckCircle2 size={12} aria-hidden="true" />
+                <span>Venue guard</span>
               </span>
             </div>
           </motion.div>
@@ -273,7 +267,7 @@ export function Hero({ events = [], categories = [], loading = false }) {
           >
             <div className="hero-cluster-label">
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Sparkles size={13} aria-hidden="true" />
+                <CheckCircle2 size={13} aria-hidden="true" />
                 <span>Featured University Events</span>
               </span>
               <Link
@@ -318,7 +312,7 @@ export function Hero({ events = [], categories = [], loading = false }) {
                         coverImage={activeEvent.coverImage}
                       />
                       <span className="hero-spotlight-badge">
-                        <Sparkles size={12} aria-hidden="true" />
+                        <CheckCircle2 size={12} aria-hidden="true" />
                         <span>Featured</span>
                       </span>
                     </Link>

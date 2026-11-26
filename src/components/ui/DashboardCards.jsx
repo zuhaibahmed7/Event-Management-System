@@ -37,7 +37,7 @@ export function CountUpNumber({ value = 0, duration = 850, suffix = '' }) {
 
 export function StatCard({ label, value, meta, icon: Icon, suffix = '' }) {
   return (
-    <div className="stat-card">
+    <div className="stat-card" style={{ borderRadius: 'var(--radius-md)' }}>
       <div className="stat-card-top">
         <span className="stat-card-label">{label}</span>
         {Icon && (

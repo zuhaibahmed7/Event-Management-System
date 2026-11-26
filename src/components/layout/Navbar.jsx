@@ -251,7 +251,7 @@ export function Navbar() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 10);
+      setScrolled(window.scrollY > 0);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -281,7 +281,7 @@ export function Navbar() {
   useEffect(() => {
     setMenuOpen(false);
     setDrawerOpen(false);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   const roleMeta = useMemo(() => getRoleMeta(user, isGuest), [user, isGuest]);
   const navLinks = useMemo(
@@ -328,7 +328,7 @@ export function Navbar() {
           </Link>
 
           {/* Zone 2: Role-Adaptive Primary Navigation Links */}
-          <nav className="navbar-links" aria-label="Primary navigation">
+          <nav className="navbar-links" aria-label="Primary navigation" style={{ gap: var(--space_3) }}>
             {navLinks.map((link) => {
               const active = link.isActive();
               const Icon = link.icon;
@@ -339,6 +339,7 @@ export function Navbar() {
                   className="navbar-link"
                   data-active={active}
                   aria-current={active ? 'page' : undefined}
+                  style={{ padding: var(--space_2) var(--space_3) }}
                 >
                   {active && (
                     <motion.span
@@ -357,7 +358,7 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Actions & Profile Management Menu */}
-          <div className="navbar-actions">
+          <div className="navbar-actions" style={{ gap: var(--space_3) }}>
             <button
               type="button"
               className="btn-icon"
@@ -365,7 +366,7 @@ export function Navbar() {
               aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
               title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
             >
-              {isLight ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+              {isLight ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
             </button>
 
             {!isGuest ? (
@@ -374,7 +375,7 @@ export function Navbar() {
                 className="btn-icon notif-bell-btn"
                 aria-label={`Notifications (${unreadCount} unread)`}
               >
-                <Bell size={18} aria-hidden="true" />
+                <Bell size={16} aria-hidden="true" />
                 {unreadCount > 0 && (
                   <span className="notif-badge tabular-nums">{unreadCount}</span>
                 )}
@@ -386,7 +387,7 @@ export function Navbar() {
               </Link>
             )}
 
-            <span className="navbar-divider" aria-hidden="true" />
+            <span className="navbar-divider" aria-hidden="true" style={{ margin: 0 var(--space_2) }} />
 
             <div className="profile-menu-wrap" ref={menuRef}>
               <button
@@ -408,7 +409,7 @@ export function Navbar() {
                   {roleMeta.label}
                 </span>
                 <ChevronDown
-                  size={15}
+                  size={14}
                   className="profile-chevron"
                   data-open={menuOpen}
                   aria-hidden="true"
@@ -506,7 +507,7 @@ export function Navbar() {
                           >
                             <div className="dropdown-item-leading">
                               <span className="dropdown-role-icon" aria-hidden="true">
-                                <RoleIcon size={15} />
+                                <RoleIcon size={14} />
                               </span>
                               <div className="dropdown-item-text">
                                 <div className="dropdown-item-title">{preset.label}</div>

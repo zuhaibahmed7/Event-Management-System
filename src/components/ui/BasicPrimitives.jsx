@@ -47,7 +47,7 @@ export function ProgressBar({ value = 0, max = 100, label, showNumbers = true })
   else if (pct >= 80) fillClass += ' progress-fill--warning';
 
   return (
-    <div className="progress-wrap">
+    <div className="progress-wrap" style={{ borderRadius: 'var(--radius-sm)' }}>
       <div className="progress-header">
         <span>{label || (remaining === 0 ? 'Full capacity' : `${remaining} seats left`)}</span>
         {showNumbers && (
@@ -63,11 +63,13 @@ export function ProgressBar({ value = 0, max = 100, label, showNumbers = true })
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-label={label || 'Seat capacity'}
+        style={{ borderRadius: 'var(--radius-sm)' }}
       >
         <div
           className={fillClass}
           style={{
             width: `${pct}%`,
+            borderRadius: 'var(--radius-sm)',
             transition: 'width 0.55s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         />

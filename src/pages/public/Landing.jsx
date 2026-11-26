@@ -407,13 +407,13 @@ export default function Landing() {
                     </span>
                     <span
                       className="tabular-nums"
-                      style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)', fontWeight: 700 }}
+                      style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)', fontWeight: 500 }}
                     >
                       {cat.eventCount ?? 0} live
                     </span>
                   </div>
                   <div>
-                    <h3 style={{ fontSize: 'var(--text-h4)', fontWeight: 700, marginBottom: 4 }}>
+                    <h3 style={{ fontSize: 'var(--text-h4)', fontWeight: 500, marginBottom: 4 }}>
                       {cat.name}
                     </h3>
                     <p style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}>
@@ -472,7 +472,7 @@ export default function Landing() {
                       </div>
                       <Link
                         to={`/events/${ev.id}`}
-                        style={{ fontSize: 'var(--text-h4)', fontWeight: 700 }}
+style={{ fontSize: 'var(--text-h4)', fontWeight: 500 }}
                       >
                         {ev.title}
                       </Link>
@@ -591,7 +591,7 @@ export default function Landing() {
                 step: '04. Attend',
                 title: 'Join & Check In',
                 desc: 'Arrive at the assigned campus venue where organizers record verified attendance.',
-                Icon: Sparkles,
+                Icon: CheckCircle2,
               },
             ].map((item, idx) => {
               const Icon = item.Icon;
@@ -610,13 +610,13 @@ export default function Landing() {
                   <span
                     style={{
                       fontSize: 'var(--text-caption)',
-                      fontWeight: 700,
+                      fontWeight: 500,
                       color: 'var(--accent-highlight)',
                     }}
                   >
                     {item.step}
                   </span>
-                  <h3 style={{ fontSize: 'var(--text-h4)', fontWeight: 700 }}>{item.title}</h3>
+                  <h3 style={{ fontSize: 'var(--text-h4)', fontWeight: 500 }}>{item.title}</h3>
                   <p style={{ fontSize: 'var(--text-label)', color: 'var(--text-secondary)' }}>
                     {item.desc}
                   </p>
@@ -632,7 +632,7 @@ export default function Landing() {
          ========================================================= */}
       <motion.section className="landing-section" {...(reduced ? {} : fadeUpViewport)}>
         <div className="container">
-          <div className="card card--glow" style={{ padding: 'var(--space-8)' }}>
+          <div className="card" style={{ padding: 'var(--space_8)', borderRadius: 'var(--radius-md)' }}>
             <div
               style={{
                 display: 'flex',
@@ -666,7 +666,7 @@ export default function Landing() {
                 style={{ alignItems: 'center' }}
               >
                 <div className="stack-v" style={{ gap: 16 }}>
-                  <h3 style={{ fontSize: 'var(--text-h3)', fontWeight: 700 }}>
+                  <h3 style={{ fontSize: 'var(--text-h3)', fontWeight: 600 }}>
                     {activeAudience.heading}
                   </h3>
                   <ul
@@ -689,8 +689,7 @@ export default function Landing() {
                         }}
                       >
                         <CheckCircle2
-                          size={18}
-                          style={{ color: 'var(--status-success-text)', flexShrink: 0, marginTop: 3 }}
+                          size={16}
                           aria-hidden="true"
                         />
                         <span>{pt}</span>
@@ -724,7 +723,7 @@ export default function Landing() {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontWeight: 700, fontSize: 'var(--text-label)' }}>
+                        <span style={{ fontWeight: 600, fontSize: 'var(--text-label)' }}>
                           {preview.title}
                         </span>
                         <StatusBadge status={preview.status} />
@@ -888,19 +887,16 @@ export default function Landing() {
               }}
               aria-hidden="true"
             >
-              <motion.svg
+              <svg
                 viewBox="0 0 220 220"
                 style={{ width: 190, height: 190 }}
-                animate={reduced ? undefined : { rotate: 360 }}
-                transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
               >
                 <circle
                   cx="110"
                   cy="110"
                   r="82"
-                  stroke="url(#ctaRing)"
+                  stroke="var(--accent-primary)"
                   strokeWidth="3"
-                  strokeDasharray="18 10"
                   fill="none"
                 />
                 <circle cx="192" cy="110" r="9" fill="var(--accent-secondary-text)" />
@@ -911,18 +907,8 @@ export default function Landing() {
                     <stop offset="100%" stopColor="var(--accent-secondary-text)" />
                   </linearGradient>
                 </defs>
-              </motion.svg>
-              <div
-                style={{
-                  position: 'absolute',
-                  width: 82,
-                  height: 82,
-                  borderRadius: '50%',
-                  background: 'radial-gradient(circle at 35% 30%, var(--orb-specular), var(--orb-core) 60%, var(--bg-secondary))',
-                  boxShadow: '0 0 40px var(--orb-shadow-color)',
-                }}
-              />
-            </div>
+              </svg>
+              
           </div>
         </div>
       </section>
