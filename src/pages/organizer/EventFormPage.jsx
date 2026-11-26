@@ -52,6 +52,7 @@ export default function EventFormPage() {
     approvalRequired: false,
     feeNote: 'Free for university students',
     coverPalette: 'indigo',
+    coverImage: '',
   });
 
   useEffect(() => {
@@ -88,6 +89,7 @@ export default function EventFormPage() {
             approvalRequired: ev.approvalRequired,
             feeNote: ev.feeNote || '',
             coverPalette: ev.coverPalette || 'indigo',
+            coverImage: ev.coverImage || '',
           });
         } else {
           setExistingEvent(null);
@@ -104,6 +106,7 @@ export default function EventFormPage() {
             approvalRequired: false,
             feeNote: 'Free for university students',
             coverPalette: 'indigo',
+            coverImage: '',
           });
         }
       })
@@ -345,19 +348,29 @@ export default function EventFormPage() {
               />
 
               <SelectField
-                label="Cover Artwork Style"
+                label="Fallback Artwork Style"
                 value={form.coverPalette}
                 onChange={(e) => updateField('coverPalette', e.target.value)}
                 options={PALETTE_OPTIONS}
               />
             </div>
 
-            <FormInput
-              label="Fee Note (Informational Only)"
-              value={form.feeNote}
-              onChange={(e) => updateField('feeNote', e.target.value)}
-              hint="Displayed for student awareness only. CampusHub does not collect payments."
-            />
+            <div className="form-grid-2">
+              <FormInput
+                label="Cover Image Path or URL (Optional)"
+                value={form.coverImage}
+                onChange={(e) => updateField('coverImage', e.target.value)}
+                placeholder="/images/events/ev-1-ai-nlp-summit.jpg"
+                hint="Leave blank to display the selected gradient cover artwork."
+              />
+
+              <FormInput
+                label="Fee Note (Informational Only)"
+                value={form.feeNote}
+                onChange={(e) => updateField('feeNote', e.target.value)}
+                hint="Displayed for student awareness only. CampusHub does not collect payments."
+              />
+            </div>
 
             <label className="checkbox-row">
               <input

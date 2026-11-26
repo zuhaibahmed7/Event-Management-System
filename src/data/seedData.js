@@ -251,6 +251,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: true,
     coverPalette: 'indigo',
+    coverImage: '/images/events/ev-1-ai-nlp-summit.jpg',
     createdAt: '2026-11-01T09:00:00Z',
   },
   {
@@ -272,6 +273,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: true,
     coverPalette: 'cyan',
+    coverImage: '/images/events/ev-2-fullstack-workshop.jpg',
     createdAt: '2026-11-02T10:00:00Z',
   },
   {
@@ -293,6 +295,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: true,
     coverPalette: 'violet',
+    coverImage: '/images/events/ev-3-codefest-cup.jpg',
     createdAt: '2026-11-03T11:30:00Z',
   },
   {
@@ -314,6 +317,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: true,
     coverPalette: 'emerald',
+    coverImage: '/images/events/ev-4-career-fair.jpg',
     createdAt: '2026-11-04T08:00:00Z',
   },
   {
@@ -335,6 +339,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'amber',
+    coverImage: '/images/events/ev-5-debate-championship.jpg',
     createdAt: '2026-11-05T14:00:00Z',
   },
   {
@@ -356,6 +361,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: true,
     coverPalette: 'teal',
+    coverImage: '/images/events/ev-6-floodlight-cricket.jpg',
     createdAt: '2026-11-06T12:00:00Z',
   },
   {
@@ -377,6 +383,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'rose',
+    coverImage: '/images/events/ev-7-sufi-cultural-evening.jpg',
     createdAt: '2026-11-07T09:30:00Z',
   },
   {
@@ -398,6 +405,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'indigo',
+    coverImage: '/images/events/ev-8-product-design-clinic.jpg',
     createdAt: '2026-11-08T10:15:00Z',
   },
   {
@@ -419,6 +427,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'cyan',
+    coverImage: '/images/events/ev-9-computing-general-body.jpg',
     createdAt: '2026-11-09T11:00:00Z',
   },
   {
@@ -440,6 +449,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'violet',
+    coverImage: '/images/events/ev-10-cybersecurity-ctf.jpg',
     createdAt: '2026-11-10T10:00:00Z',
   },
   {
@@ -461,6 +471,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.DRAFT,
     featured: false,
     coverPalette: 'teal',
+    coverImage: '/images/events/ev-11-cloud-devops-draft.jpg',
     createdAt: '2026-11-12T13:00:00Z',
   },
   {
@@ -482,6 +493,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.CANCELLED,
     featured: false,
     coverPalette: 'amber',
+    coverImage: '/images/events/ev-12-heritage-photo-walk.jpg',
     createdAt: '2026-11-04T16:00:00Z',
   },
   {
@@ -503,6 +515,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.COMPLETED,
     featured: false,
     coverPalette: 'indigo',
+    coverImage: '/images/events/ev-13-freshers-orientation.jpg',
     createdAt: '2026-10-15T09:00:00Z',
   },
   {
@@ -524,6 +537,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.COMPLETED,
     featured: false,
     coverPalette: 'emerald',
+    coverImage: '/images/events/ev-14-fintech-panel.jpg',
     createdAt: '2026-10-20T09:00:00Z',
   },
   {
@@ -545,6 +559,7 @@ export const SEED_EVENTS = [
     status: EVENT_STATUS.PUBLISHED,
     featured: false,
     coverPalette: 'amber',
+    coverImage: '/images/events/ev-15-iot-smart-ag-lab.jpg',
     createdAt: '2026-11-11T10:00:00Z',
   },
 ];

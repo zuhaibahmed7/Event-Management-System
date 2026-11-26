@@ -315,6 +315,7 @@ export function Hero({ events = [], categories = [], loading = false }) {
                         palette={activeEvent.coverPalette}
                         category={activeEvent.categoryName}
                         title={activeEvent.title}
+                        coverImage={activeEvent.coverImage}
                       />
                       <span className="hero-spotlight-badge">
                         <Sparkles size={12} aria-hidden="true" />

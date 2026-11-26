@@ -19,6 +19,7 @@ export function EventCard({ event, actionSlot, to }) {
             palette={event.coverPalette}
             category={event.categoryName}
             title={event.title}
+            coverImage={event.coverImage}
           />
         </div>
       </Link>
@@ -90,6 +91,8 @@ export function EventBanner({ event, actions }) {
           palette={event.coverPalette}
           category={event.categoryName}
           title={event.title}
+          coverImage={event.coverImage}
+          showCategoryPill={false}
         />
       </div>
       <div className="event-banner-scrim" />

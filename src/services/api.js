@@ -608,6 +608,7 @@ export const api = {
       status: EVENT_STATUS.DRAFT,
       featured: false,
       coverPalette: payload.coverPalette || 'indigo',
+      coverImage: payload.coverImage?.trim() || '',
       createdAt: new Date().toISOString(),
     };
 
@@ -668,6 +669,8 @@ export const api = {
       approvalRequired: Boolean(payload.approvalRequired),
       feeNote: payload.feeNote?.trim() || existing.feeNote,
       coverPalette: payload.coverPalette || existing.coverPalette,
+      coverImage:
+        payload.coverImage !== undefined ? payload.coverImage.trim() : existing.coverImage || '',
     };
 
     const notifiedWaitlist = notifyWaitlistIfSpotOpened(store.events[idx]);
