@@ -2,64 +2,63 @@ flowchart LR
     %% Users
     subgraph Users
         direction LR
-        Guest[Guest / Visitor]
-        Attendee[Attendee]
-        Organizer[Organizer]
-        Admin[Administrator]
+        Guest["Guest / Visitor"]
+        Attendee["Attendee"]
+        Organizer["Organizer"]
+        Admin["Administrator"]
     end
 
     %% Frontend
-    subgraph Frontend[Frontend (React + Vite)]
+    subgraph Frontend["Frontend (React + Vite)"]
         direction LR
-        App[App.jsx — Router, Providers]
-        Pages[Pages / Routes]
-            Public[Public: Landing, Explore, Event Details, About]
-            Auth[Auth: Login, Signup, Forgot Password]
-            Attd[Attendee: Dashboard, Browse, My Regs, Profile, Notifications]
-            Org[Organizer: Dashboard, Events, Reports, Attendance]
-            Adm[Admin: Dashboard, Users, Events, Venues, Categories, Reports, Audit]
-        Shared[Shared UI Components]
-            UC[ui/ EventCard, SearchFilterPagination, FormControls, ErrorBoundary, DashboardWidget, etc.]
-            LC[layout/ DashboardLayout, Navbar, Sidebar, Footer, RouteGuards/RequireRole]
-            BC[backgrounds/ 3D Hero/Auth scenes]
+        App["App.jsx — Router, Providers"]
+        Pages["Pages / Routes"]
+            Public["Public: Landing, Explore, Event Details, About"]
+            Auth["Auth: Login, Signup, Forgot Password"]
+            Attd["Attendee: Dashboard, Browse, My Regs, Profile, Notifications"]
+            Org["Organizer: Dashboard, Events, Reports, Attendance"]
+            Adm["Admin: Dashboard, Users, Events, Venues, Categories, Reports, Audit"]
+        Shared["Shared UI Components"]
+            UC["ui/ EventCard, SearchFilterPagination, FormControls, ErrorBoundary, DashboardWidget, etc."]
+            LC["layout/ DashboardLayout, Navbar, Sidebar, Footer, RouteGuards/RequireRole"]
+            BC["backgrounds/ 3D Hero/Auth scenes"]
     end
 
     %% API Service (mock REST over HTTP)
-    subgraph API[API Service (src/services/api.js — in-memory store)]
+    subgraph API["API Service (src/services/api.js — in-memory store)"]
         direction LR
-        AuthAPI[/auth, /signup, /login, /logout\nUsers: /users, /profile, /toggle-active]
-        MetaAPI[/venues, /categories\nGet metadata, Admin: save/toggle]
-        EventAPI[/events, /public-events, /event/:id\nCreate, enrich, venue-clash detection]
-        RegAPI[/registrations, /organizer-registrations\nRegister, review, attendance, QR check-in]
-        NotifAPI[/notifications, /reminders\nGet, schedule, process due, mark read]
-        ReportAPI[/reports, /audit-log, /archival-export\nSystem reports, audit trail, PDF export]
-        WaitAPI[/waitlist\nJoin, leave, status]
+        AuthAPI["/auth, /signup, /login, /logout<br/>Users: /users, /profile, /toggle-active"]
+        MetaAPI["/venues, /categories<br/>Get metadata, Admin: save/toggle"]
+        EventAPI["/events, /public-events, /event/:id<br/>Create, enrich, venue-clash detection"]
+        RegAPI["/registrations, /organizer-registrations<br/>Register, review, attendance, QR check-in"]
+        NotifAPI["/notifications, /reminders<br/>Get, schedule, process due, mark read"]
+        ReportAPI["/reports, /audit-log, /archival-export<br/>System reports, audit trail, PDF export"]
+        WaitAPI["/waitlist<br/>Join, leave, status"]
     end
 
-    %% Database (in-memory JavaScript store; planned MySQL schema.sql)
-    subgraph DB[(Database)\n(in-memory JavaScript store)\n---Planned: MySQL (database/schema.sql)---]
+    %% Database (in-memory store; planned MySQL)
+    subgraph DB["Database (in-memory JavaScript store) — Planned: MySQL"]
         direction LR
-        UsersTbl[users table\n(SEED_USERS + runtime additions)\nPlanned: email, passwords, timestamps]
-        VenuesTbl[venues table\n(SEED_VENUES)\nPlanned: bookings, schedules]
-        CatsTbl[categories table\n(SEED_CATEGORIES)\nPlanned: hierarchies, approvals]
-        EventsTbl[events table\n(SEED_EVENTS)\nPlanned: timestamps, publishing workflow]
-        RegsTbl[registrations table\n(SEED_REGISTRATIONS)\nPlanned: extended fields, timestamps]
-        NotifTbl[notifications table\n(SEED_NOTIFICATIONS)\nPlanned: read status, preferences]
-        AuditTbl[auditLog table\n(SEED_AUDIT_LOG)\nPlanned: full immutability]
-        RemindersTbl[reminders table\n(SEED_REMINDERS)\nPlanned: delivery status, cron jobs]
-        WaitlistTbl[waitlist table\n(SEED_WAITLIST)\nPlanned: expiry, notification tracking]
-        Note[Reference: database/schema.sql\nMySQL 8.0+ schema with triggers,\nprocedures, and constraints]
+        UsersTbl["users table<br/>(SEED_USERS + runtime additions)<br/>Planned: email, passwords, timestamps"]
+        VenuesTbl["venues table<br/>(SEED_VENUES)<br/>Planned: bookings, schedules"]
+        CatsTbl["categories table<br/>(SEED_CATEGORIES)<br/>Planned: hierarchies, approvals"]
+        EventsTbl["events table<br/>(SEED_EVENTS)<br/>Planned: timestamps, publishing workflow"]
+        RegsTbl["registrations table<br/>(SEED_REGISTRATIONS)<br/>Planned: extended fields, timestamps"]
+        NotifTbl["notifications table<br/>(SEED_NOTIFICATIONS)<br/>Planned: read status, preferences"]
+        AuditTbl["auditLog table<br/>(SEED_AUDIT_LOG)<br/>Planned: full immutability"]
+        RemindersTbl["reminders table<br/>(SEED_REMINDERS)<br/>Planned: delivery status, cron jobs"]
+        WaitlistTbl["waitlist table<br/>(SEED_WAITLIST)<br/>Planned: expiry, notification tracking"]
     end
 
     %% External Services
-    subgraph Ext[External Services]
+    subgraph Ext["External Services"]
         direction LR
-        SMTP[SMTP Email Service\n(planned / not implemented)\nemailSimulated in API]
+        SMTP["SMTP Email Service<br/>(planned / not implemented)<br/>emailSimulated in API"]
     end
 
     %% Connections
     Users -->|Roles & Actions| Frontend
     Frontend -->|REST/JSON HTTP| API
-    API -->|mock SQL queries\n(maps to database/schema.sql)| DB
+    API -->|parameterized SQL queries| DB
     API -->|SMTP send mail request| Ext
     DB -->|read/write data| API
