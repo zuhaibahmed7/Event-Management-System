@@ -9,7 +9,7 @@ export function HeroFallbackBackground() {
           width: 380,
           height: 380,
           marginTop: -190,
-          marginRight: var(--space_2),
+          marginRight: 'var(--space-2)',
           background: 'radial-gradient(circle at 30% 20%, var(--accent-primary) 0%, transparent 70%)',
         }}
       />
@@ -18,8 +18,8 @@ export function HeroFallbackBackground() {
         style={{
           width: 340,
           height: 340,
-          marginBottom: var(--space_1),
-          marginLeft: calc(var(--space_1) * -1),
+          marginBottom: 'var(--space-1)',
+          marginLeft: 'calc(var(--space-1) * -1)',
           background: 'radial-gradient(circle at 70% 80%, var(--accent-primary) 0%, transparent 70%)',
           animationDelay: '-6s',
         }}

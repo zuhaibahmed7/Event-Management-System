@@ -34,7 +34,7 @@ export function GlowOrbs({ intensity = 1 }) {
 
 export function LiquidWaves() {
   return (
-    <div className="bg-layer" aria-hidden="true" style={{ background: 'var(--bg-secondary)', height: 120px }}>
+    <div className="bg-layer" aria-hidden="true" style={{ opacity: 0.25, height: '120px' }}>
       <svg viewBox="0 0 1440 360" preserveAspectRatio="none" style={{ width: '100%', height: '120px' }}>
         <path
           d="M0,160 C320,240 520,60 880,140 C1140,198 1300,120 1440,90 L1440,0 L0,0 Z"
@@ -85,7 +85,7 @@ export function GridGlow() {
 
 export function FloatingShapes() {
   return (
-    <div className="bg-layer" aria-hidden="true" style={{ background: 'var(--bg-secondary)', height: 200px }}>
+    <div className="bg-layer" aria-hidden="true" style={{ opacity: 0.25, height: '200px' }}>
       <svg viewBox="0 0 1200 600" fill="none" style={{ width: '100%', height: '200px' }}>
         <circle cx="600" cy="100" r="40" fill="var(--accent-primary)" />
         <rect x="200" y="80" width="40" height="40" rx="8" fill="var(--accent-secondary-text)" />
@@ -97,7 +97,7 @@ export function FloatingShapes() {
 
 export function CurvedPatterns() {
   return (
-    <div className="bg-layer" aria-hidden="true" style={{ background: 'var(--bg-secondary)', height: 240px }}>
+    <div className="bg-layer" aria-hidden="true" style={{ opacity: 0.22, height: '240px' }}>
       <svg viewBox="0 0 1440 480" fill="none" style={{ width: '100%', height: '240px' }}>
         <path
           d="M-60 320 C 320 140, 740 440, 1500 180"

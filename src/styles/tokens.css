@@ -30,8 +30,8 @@
   --bg-mobile-nav: rgba(46, 28, 24, 0.96);
   --bg-backdrop: rgba(20, 8, 5, 0.78);
   --bg-marquee: rgba(46, 28, 24, 0.6);
-  --bg-cta-band: #3b2621;
-  --bg-auth-art: #2e1c18;
+  --bg-cta-band: linear-gradient(135deg, rgba(59, 38, 33, 0.96), rgba(46, 28, 24, 0.96));
+  --bg-auth-art: radial-gradient(circle at 30% 30%, rgba(220, 112, 50, 0.2), rgba(36, 21, 18, 0.96) 70%);
   --bg-unread: rgba(220, 112, 50, 0.12);
   --bg-hover-subtle: rgba(238, 226, 200, 0.05);
   --bg-table-head: rgba(238, 226, 200, 0.03);
@@ -54,10 +54,17 @@
   --surface-light-text: #3b2621;
   --surface-light-secondary: #5c5052;
 
+  /* Accents & Brand Gradients */
   --accent-primary: #dc7032;
   --accent-primary-muted: rgba(220, 112, 50, 0.18);
-  --gradient-secondary: transparent;
-  --gradient-text: transparent;
+  --accent-secondary: #03646b;
+  --accent-secondary-hover: #025157;
+  --accent-secondary-text: #3fb5bf;
+  --accent-highlight: #ecb99e;
+  --gradient-brand: linear-gradient(135deg, #dc7032 0%, #ecb99e 100%);
+  --gradient-secondary: linear-gradient(135deg, #03646b 0%, #3fb5bf 100%);
+  --gradient-brand-soft: linear-gradient(135deg, rgba(220, 112, 50, 0.18), rgba(63, 181, 191, 0.14));
+  --gradient-text: linear-gradient(135deg, #dc7032 0%, #ecb99e 100%);
 
   /* Typography colors (WCAG AA >= 4.5:1 verified) */
   --text-main: #eee2c8;
@@ -113,14 +120,14 @@
   --progress-warning: #e8a33d;
   --progress-full: #e5685d;
 
-  /* Borders & Focus */
-  --border-subtle: rgba(176, 164, 166, 0.1);
-  --border-ghost: rgba(238, 226, 200, 0.2);
-  --border-input-hover: rgba(176, 164, 166, 0.3);
-  --border-glow: transparent;
-  --border-glow-strong: transparent;
-  --border-teal-glow: transparent;
-  --focus-ring: 0 0 0 2px currentColor;
+  /* Borders & Glows */
+  --border-subtle: rgba(236, 185, 158, 0.14);
+  --border-ghost: rgba(238, 226, 200, 0.28);
+  --border-input-hover: rgba(176, 164, 166, 0.42);
+  --border-glow: rgba(220, 112, 50, 0.28);
+  --border-glow-strong: rgba(220, 112, 50, 0.56);
+  --border-teal-glow: rgba(63, 181, 191, 0.38);
+  --focus-ring: 0 0 0 2px #241512, 0 0 0 4px #3fb5bf;
 
   /* Shadows (warm espresso-black) */
   --shadow-sm: 0 4px 14px rgba(20, 8, 5, 0.36);
@@ -136,10 +143,10 @@
   --scrollbar-thumb-hover: rgba(176, 164, 166, 0.6);
 
   /* Decorative Background & Scene Tokens */
-  --glow-orange: transparent;
-  --glow-orange-strong: transparent;
-  --glow-teal: transparent;
-  --glow-peach: transparent;
+  --glow-orange: rgba(220, 112, 50, 0.36);
+  --glow-orange-strong: rgba(220, 112, 50, 0.48);
+  --glow-teal: rgba(63, 181, 191, 0.32);
+  --glow-peach: rgba(236, 185, 158, 0.26);
   --mesh-bg-default: radial-gradient(circle at 15% 12%, rgba(220, 112, 50, 0.2), transparent 45%),
     radial-gradient(circle at 85% 22%, rgba(63, 181, 191, 0.16), transparent 45%);
   --mesh-bg-warm: radial-gradient(circle at 18% 18%, rgba(220, 112, 50, 0.22), transparent 48%),

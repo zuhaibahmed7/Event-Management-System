@@ -632,7 +632,7 @@ style={{ fontSize: 'var(--text-h4)', fontWeight: 500 }}
          ========================================================= */}
       <motion.section className="landing-section" {...(reduced ? {} : fadeUpViewport)}>
         <div className="container">
-          <div className="card" style={{ padding: 'var(--space_8)', borderRadius: 'var(--radius-md)' }}>
+          <div className="card" style={{ padding: 'var(--space-8)', borderRadius: 'var(--radius-md)' }}>
             <div
               style={{
                 display: 'flex',
@@ -908,7 +908,7 @@ style={{ fontSize: 'var(--text-h4)', fontWeight: 500 }}
                   </linearGradient>
                 </defs>
               </svg>
-              
+            </div>
           </div>
         </div>
       </section>

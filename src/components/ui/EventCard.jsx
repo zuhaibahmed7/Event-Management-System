@@ -10,10 +10,7 @@ export function EventCard({ event, actionSlot, to }) {
   const detailPath = to || `/events/${event.id}`;
 
   return (
-    <article
-      className="event-card"
-      style={{ padding: var(--space_6), borderRadius: 'var(--radius-md)' }}
-    >
+    <article className="event-card">
       <Link to={detailPath} className="event-card-media" aria-label={`View ${event.title}`}>
         <div className="event-card-media-inner">
           <EventCoverArt
@@ -25,8 +22,8 @@ export function EventCard({ event, actionSlot, to }) {
         </div>
       </Link>
 
-      <div className="event-card-body" style={{ padding: var(--space_5) }}>
-        <div className="event-card-meta-line" style={{ fontSize: var(--text-label), lineHeight: 1.5 }}>
+      <div className="event-card-body">
+        <div className="event-card-meta-line">
           <span>{event.categoryName}</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{formatShortDate(event.date)}</span>
@@ -34,20 +31,20 @@ export function EventCard({ event, actionSlot, to }) {
           <span className="tabular-nums">{formatTimeRange(event.startTime, event.endTime)}</span>
         </div>
 
-        <Link to={detailPath} className="event-card-title" style={{ fontSize: var(--text-h1), fontWeight: 500, lineHeight: 1.3 }}>
+        <Link to={detailPath} className="event-card-title">
           {event.title}
         </Link>
 
-        <p className="event-card-desc" style={{ fontSize: var(--text-body), color: var(--text-muted) }}>
+        <p className="event-card-desc">
           {event.description}
         </p>
 
-        <div className="event-card-info-list" style={{ fontSize: var(--text-label), gap: var(--space_2) }}>
-          <div className="event-card-info-item" style={{ display: 'flex', alignItems: 'center', gap: var(--space_2) }}>
+        <div className="event-card-info-list">
+          <div className="event-card-info-item">
             <MapPin size={14} aria-hidden="true" />
             <span>{event.venueName}</span>
           </div>
-          <div className="event-card-info-item" style={{ display: 'flex', alignItems: 'center', gap: var(--space_2) }}>
+          <div className="event-card-info-item">
             <Users size={14} aria-hidden="true" />
             <span>{event.organizerName}</span>
           </div>
@@ -63,10 +60,9 @@ export function EventCard({ event, actionSlot, to }) {
                 : 'Full · Waitlist open'
               : undefined
           }
-          style={{ marginTop: var(--space_3) }}
         />
 
-        <div className="event-card-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: var(--space_5) }}>
+        <div className="event-card-footer">
           <StatusBadge
             status={event.isFull ? 'Warning' : event.status}
             label={
@@ -76,7 +72,7 @@ export function EventCard({ event, actionSlot, to }) {
             }
           />
           {actionSlot || (
-            <Link to={detailPath} className="btn btn-sm btn-secondary" style={{ fontSize: var(--text-caption) }}>
+            <Link to={detailPath} className="btn btn-sm btn-secondary">
               <span>View details</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

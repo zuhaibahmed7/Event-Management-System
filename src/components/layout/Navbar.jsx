@@ -328,7 +328,7 @@ export function Navbar() {
           </Link>
 
           {/* Zone 2: Role-Adaptive Primary Navigation Links */}
-          <nav className="navbar-links" aria-label="Primary navigation" style={{ gap: var(--space_3) }}>
+          <nav className="navbar-links" aria-label="Primary navigation" style={{ gap: 'var(--space-3)' }}>
             {navLinks.map((link) => {
               const active = link.isActive();
               const Icon = link.icon;
@@ -339,7 +339,7 @@ export function Navbar() {
                   className="navbar-link"
                   data-active={active}
                   aria-current={active ? 'page' : undefined}
-                  style={{ padding: var(--space_2) var(--space_3) }}
+                  style={{ padding: 'var(--space-2) var(--space-3)' }}
                 >
                   {active && (
                     <motion.span
@@ -358,7 +358,7 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: Actions & Profile Management Menu */}
-          <div className="navbar-actions" style={{ gap: var(--space_3) }}>
+          <div className="navbar-actions" style={{ gap: 'var(--space-3)' }}>
             <button
               type="button"
               className="btn-icon"
@@ -387,7 +387,7 @@ export function Navbar() {
               </Link>
             )}
 
-            <span className="navbar-divider" aria-hidden="true" style={{ margin: 0 var(--space_2) }} />
+            <span className="navbar-divider" aria-hidden="true" style={{ margin: '0 var(--space-2)' }} />
 
             <div className="profile-menu-wrap" ref={menuRef}>
               <button
