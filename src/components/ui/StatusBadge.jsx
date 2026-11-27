@@ -6,6 +6,7 @@ import {
   Clock,
   FileText,
   UserCheck,
+  UserX,
   XCircle,
 } from 'lucide-react';
 
