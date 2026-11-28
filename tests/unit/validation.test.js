@@ -11,7 +11,7 @@ describe('server validation-middleware', () => {
     const clean = validateSignupInput({
       name: '  Ali Raza ',
       email: 'ALI@IBA-SUK.EDU.PK',
-      password: 'secret123',
+      password: 'Pass1234',
       role: 'attendee',
     });
     expect(clean.email).toBe('ali@iba-suk.edu.pk');
