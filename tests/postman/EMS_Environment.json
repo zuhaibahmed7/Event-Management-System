@@ -1,0 +1,7 @@
+{
+  "id": "b1c2d3e4-1111-4222-8333-444455556666",
+  "name": "CampusHub Local",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:4000", "enabled": true }
+  ]
+}
