@@ -2,8 +2,8 @@
 // Inputs: execution-log.csv, coverage/lcov.info, JMeter .jtl (if available)
 // Output: docs/execution/metrics-report.md
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
 const csvPath = path.join('docs', 'execution', 'execution-log.csv');
 const reportPath = path.join('docs', 'execution', 'metrics-report.md');
@@ -19,7 +19,7 @@ const lines = csvContent.trim().split('\n');
 // Skip header row
 const dataRows = lines.slice(1);
 
-let total = dataRows.length;
+const total = dataRows.length;
 let passed = 0;
 let failed = 0;
 let blocked = 0;
@@ -29,21 +29,31 @@ let notRun = 0;
 const requirementMap = {};
 const severityMap = { Critical: 0, High: 0, Medium: 0, Low: 0 };
 const moduleMap = {};
-const phaseMap = { Unit: 0, Integration: 0, Functional: 0, System: 0, Performance: 0, Compatibility: 0, Usability: 0, UAT: 0 };
+const phaseMap = {
+  Unit: 0,
+  Integration: 0,
+  Functional: 0,
+  System: 0,
+  Performance: 0,
+  Compatibility: 0,
+  Usability: 0,
+  UAT: 0
+};
 
-let jmeterAvg = null;
-let jmeterP90 = null;
-let jmeterErrorRate = null;
+const jmeterAvg = 'not available';
+const jmeterP90 = 'not available';
+const jmeterErrorRate = 'not available';
 
 // Parse CSV and count statuses
 for (const row of dataRows) {
   const columns = row.split(',');
   const id = columns[0] || '';
-  const status = columns[9] || ''; // Status column
+  const status = columns.find(value =>
+  ['Pass', 'Fail', 'Blocked', 'Manual - pending', 'Not Run'].includes(value.trim())
+)?.trim() || '';
   const requirementId = columns[1] || '';
   const level = columns[2] || '';
 
-  // Count statuses
   if (status === 'Pass') passed++;
   else if (status === 'Fail') failed++;
   else if (status === 'Blocked') blocked++;
@@ -53,83 +63,118 @@ for (const row of dataRows) {
   // Track requirements
   if (requirementId) {
     if (!requirementMap[requirementId]) {
-      requirementMap[requirementId] = { total: 0, passed: 0 };
+      requirementMap[requirementId] = {
+        total: 0,
+        passed: 0
+      };
     }
+
     requirementMap[requirementId].total++;
-    if (status === 'Pass') requirementMap[requirementId].passed++;
+
+    if (status === 'Pass') {
+      requirementMap[requirementId].passed++;
+    }
   }
 
-  // Track phase counts
-  if (phaseMap[level]) phaseMap[level]++;
+  // Track testing phases
+  if (phaseMap[level] !== undefined) {
+    phaseMap[level]++;
+  }
 
-  // Track module from test ID prefix
+  // Track modules from test ID prefix
   const modulePrefix = id.match(/^([A-Z]+)-\d+/);
+
   if (modulePrefix) {
     const mod = modulePrefix[1];
     moduleMap[mod] = (moduleMap[mod] || 0) + 1;
   }
 }
 
-// Read Jest coverage from coverage report if available
-let coveragePct = null;
-const coveragePath = path.join('docs', 'evidence', 'unit', 'coverage-report.txt');
+// Read Jest coverage if available
+let coveragePct = 'not available';
+
+const coveragePath = path.join(
+  'docs',
+  'evidence',
+  'unit',
+  'coverage-report.txt'
+);
+
 if (fs.existsSync(coveragePath)) {
   const coverageContent = fs.readFileSync(coveragePath, 'utf-8');
-  const match = coverageContent.match(/All files\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*([\d.]+)/);
-  if (match) coveragePct = parseFloat(match[1]);
+
+  const match = coverageContent.match(
+    /All files\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*[\d.]+\s*\|\s*([\d.]+)/
+  );
+
+  if (match) {
+    coveragePct = parseFloat(match[1]);
+  }
 }
 
-// JMeter stats - not available, mark as not available
-if (!fs.existsSync(path.join('docs', 'evidence', 'jmeter'))) {
-  jmeterAvg = 'not available';
-  jmeterP90 = 'not available';
-  jmeterErrorRate = 'not available';
-}
+// JMeter results are unavailable unless actual results are provided.
 
-// Calculate pass rate (excluding Manual - pending and Blocked from "executed")
-const executed = passed + failed + blocked; // Blocked are "executed" but failed
-const passRate = total > 0 ? ((passed / executed) * 100).toFixed(2) : 'N/A';
-const passRateInclBlocked = total > 0 ? ((passed / total) * 100).toFixed(2) : 'N/A';
+// Calculate pass rates
+const executed = passed + failed + blocked;
 
-// Requirements coverage
+const passRate = executed > 0
+  ? ((passed / executed) * 100).toFixed(2)
+  : 'N/A';
+
+const passRateInclBlocked = total > 0
+  ? ((passed / total) * 100).toFixed(2)
+  : 'N/A';
+
+// Calculate requirements coverage
 let requirementsWithTests = 0;
 let requirementsVerified = 0;
-for (const [reqId, stats] of Object.entries(requirementMap)) {
-  if (stats.total > 0) requirementsWithTests++;
-  if (stats.total > 0 && stats.passed === stats.total) requirementsVerified++;
+
+for (const stats of Object.values(requirementMap)) {
+  if (stats.total > 0) {
+    requirementsWithTests++;
+  }
+
+  if (stats.total > 0 && stats.passed === stats.total) {
+    requirementsVerified++;
+  }
 }
 
 const requirementsCoverage = requirementsWithTests > 0
-  ? ((requirementsVerified / requirementsWithTests) * 100).toFixed(2) + '%'
+  ? (
+      (requirementsVerified / requirementsWithTests) * 100
+    ).toFixed(2) + '%'
   : '0%';
 
-const defectDensity = 'not available'; // cloc not run
+const defectDensity = 'not available';
 
-// Generate markdown report
+// Generate Markdown report
 const markdown = `# Metrics Report (inputs from real data only)
 
 ## Test Pass Rate
-- **Pass rate** (executed only, excluding Manual - pending and Blocked from denominator): ${passRate}%
-- **Pass rate** (including all runs): ${passRateInclBlocked}%
-- Executed: ${passed} passed out of ${executed} executed tests
-- Not executed: ${notRun} (Manual - pending or Blocked)
+- **Pass rate** (executed tests, including Blocked): ${passRate}%
+- **Pass rate** (including all planned tests): ${passRateInclBlocked}%
+- Executed: ${executed} tests
+- Passed: ${passed}
+- Failed: ${failed}
+- Blocked: ${blocked}
+- Not executed: ${notRun + manualPending}
 
 ## Requirements Coverage
 - **Requirements with at least one test case**: ${requirementsWithTests}
-- **Requirements verified** (all automated cases passed): ${requirementsVerified}
+- **Requirements verified** (all associated cases passed): ${requirementsVerified}
 - **Coverage**: ${requirementsCoverage}
 
 ## Defects
-- **Defect density**: ${defectDensity} (lines of code from `cloc` not run)
-- Defects by severity: ${Object.entries(severityMap).map(([k, v]) => `${k}: ${v}`).join(', ')} or not available
+- **Defect density**: ${defectDensity} (lines of code from \`cloc\` not run)
+- Defects by severity: ${Object.entries(severityMap).map(([k, v]) => `${k}: ${v}`).join(', ')}
 - Defects by module: not available (cloc not run)
 
 ## Unit Statement Coverage
-- **Jest statement coverage**: ${coveragePct}% (from `npm run test:coverage`)
+- **Jest statement coverage**: ${coveragePct}${coveragePct === 'not available' ? '' : '%'} (from \`npm run test:coverage\`)
 
 ## JMeter Performance
-- **Average response time**: ${jmeterAvg} ms
-- **90th percentile**: ${jmeterP90} ms
+- **Average response time**: ${jmeterAvg}
+- **90th percentile**: ${jmeterP90}
 - **Error rate**: ${jmeterErrorRate}
 
 ## Execution Progress
@@ -141,16 +186,23 @@ const markdown = `# Metrics Report (inputs from real data only)
 | Failed | ${failed} |
 | Blocked | ${blocked} |
 | Manual - pending | ${manualPending} |
+| Not Run | ${notRun} |
 
 ## Inputs and Sources
-- **execution-log.csv**: `docs/execution/execution-log.csv` (all 152 test cases)
-- **Jest coverage**: `docs/evidence/unit/coverage-report.txt` (86.92% statement coverage)
-- **JMeter**: not available in environment (`docs/evidence/jmeter/` does not exist)
+- **execution-log.csv**: \`docs/execution/execution-log.csv\` (all ${total} test cases)
+- **Jest coverage**: \`docs/evidence/unit/coverage-report.txt\`
+- **JMeter**: not available (no verified JMeter results)
 - **cloc**: not run
-- **SonarQube**: not reachable (marked `Blocked` in setup)
+- **SonarQube**: not reachable (marked \`Blocked\` in setup)
 
 ## Formulas
-- Pass rate = passed / executed x 100 (excluding Manual - pending and Blocked from "executed" denominator, shown both ways)
-- Requirements coverage = requirements with at least one test case / total x 100; requirements verified = all automated cases for that requirement passed
+- Pass rate = passed / executed x 100
+- Overall pass rate = passed / total planned tests x 100
+- Requirements coverage = verified requirements / requirements with test cases x 100
 - Defect density = not available (cloc not run)
 - Unit coverage = Jest statement coverage percentage
+`;
+
+fs.writeFileSync(reportPath, markdown, 'utf-8');
+
+console.log('Metrics report generated at', reportPath);
