@@ -59,18 +59,7 @@ function assertRegistrationEligibility(ev, existingForUser, now = new Date()) {
       code: ERROR_CODES.BUSINESS_RULE,
     });
   }
-  if (existingForUser.some((r) => r.status === REG_STATUS.REJECTED)) {
-    throw new AppError('Previous registration was rejected and cannot be resubmitted.', {
-      statusCode: HTTP_STATUS.CONFLICT,
-      code: ERROR_CODES.BUSINESS_RULE,
-    });
-  }
-  if (existingForUser.some((r) => [REG_STATUS.PENDING, REG_STATUS.APPROVED].includes(r.status))) {
-    throw new AppError('You are already registered for this event.', {
-      statusCode: HTTP_STATUS.CONFLICT,
-      code: ERROR_CODES.CONFLICT,
-    });
-  }
+  
 }
 
 /**
