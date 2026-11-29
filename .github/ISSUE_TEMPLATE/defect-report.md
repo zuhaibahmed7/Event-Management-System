@@ -14,6 +14,8 @@ labels: defect
 - **Reporter:**
 - **Assignee:**
 - **Status:** New
+- **Linked Test Case ID:** (e.g., UT-09, IT-07)
+- **Linked Requirement ID:** (e.g., FR-03, EVT-01)
 
 ## Steps to Reproduce
 1.
@@ -21,10 +23,16 @@ labels: defect
 3.
 
 ## Expected Result
-
+(per SRS / plan requirement)
 
 ## Actual Result
+(observed behaviour)
 
+## Screenshots / Log Excerpt
+```
 
-## Screenshots / Logs
+```
 
+## Resolution
+- **Root Cause:**
+- **Suggested Fix:**
