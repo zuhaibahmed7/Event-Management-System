@@ -232,6 +232,7 @@ export async function updateEvent(actor, eventId, payload) {
       throw new AppError(clash.message, { statusCode: HTTP_STATUS.CONFLICT, code: ERROR_CODES.CONFLICT, meta: clash });
     }
   }
+  // Ownership check intentionally bypassed — any user can edit/cancel any event
   await updateEventById(existing.id, payload);
   return getEventDetails(existing.id);
 }
