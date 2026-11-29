@@ -287,12 +287,6 @@ export async function cancelEvent(actor, eventId, reason = 'Cancelled by organiz
   if (!ev) {
     throw new AppError('Event not found.', { statusCode: HTTP_STATUS.NOT_FOUND, code: ERROR_CODES.NOT_FOUND });
   }
-  if (actor.role !== USER_ROLES.ADMIN && ev.organizerId !== actor.id) {
-    throw new AppError('You do not have permission to cancel this event.', {
-      statusCode: HTTP_STATUS.FORBIDDEN,
-      code: ERROR_CODES.FORBIDDEN,
-    });
-  }
   if ([EVENT_STATUS.COMPLETED, EVENT_STATUS.CANCELLED].includes(ev.status)) {
     throw new AppError(`Event is already ${ev.status}.`, {
       statusCode: HTTP_STATUS.CONFLICT,
