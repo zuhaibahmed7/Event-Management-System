@@ -22,7 +22,7 @@ function getTodayDateUtc() {
 
 function countActiveRegistrations(registrations) {
   return registrations.filter(
-    (r) => r.status === REG_STATUS.PENDING || r.status === REG_STATUS.APPROVED
+    (r) => r.status === REG_STATUS.PENDING || r.status === REG_STATUS.APPROVED || r.status === REG_STATUS.CANCELLED
   ).length;
 }
 
