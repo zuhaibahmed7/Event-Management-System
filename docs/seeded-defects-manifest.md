@@ -55,3 +55,26 @@ After seeding all 18 defects (SD-01 through SD-09 + SD-13 through SD-18; SD-10/S
 - No test files were modified; all failures are from existing Deliverable 5 test cases
 - Manifest includes "Contains deliberate defects. Local testing only." banner as required
 - One defect per commit format: `seed(SD-xx): <description>` followed
+
+## Defect Seeding Summary
+
+| Defect | Status | Applied On Main |
+|--------|--------|-----------------|
+| SD-01 | ✓ Seeded | Yes |
+| SD-02 | ✓ Seeded | Yes |
+| SD-03 | ✓ Seeded | Yes |
+| SD-04 | ✓ Seeded | Yes |
+| SD-05 | ✓ Seeded | Yes |
+| SD-06 | ✓ Seeded | Yes |
+| SD-07 | ✓ Seeded | Yes |
+| SD-08 | ✓ Seeded | Yes |
+| SD-09 | ✓ Seeded | Yes |
+| SD-10 | ✗ Skipped | N/A |
+| SD-11 | ✗ Skipped | N/A |
+| SD-12 | ✗ Out of scope | N/A |
+| SD-13 | ✓ Covered | Yes (same as SD-03) |
+| SD-14 | ✓ Seeded | Yes |
+| SD-15 | ✓ Seeded | Yes |
+| SD-16 | ✓ Seeded | Yes |
+| SD-17 | ✓ Seeded | Yes |
+| SD-18 | ✓ Seeded | Yes |
