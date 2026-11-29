@@ -86,12 +86,6 @@ async function validateVenueCategoryAndDates(payload, { isNew = false, existingE
       code: ERROR_CODES.VALIDATION_ERROR,
     });
   }
-  if (payload.seatLimit > venue.capacity) {
-    throw new AppError(`Seat limit (${payload.seatLimit}) cannot exceed venue capacity (${venue.capacity}).`, {
-      statusCode: HTTP_STATUS.BAD_REQUEST,
-      code: ERROR_CODES.BUSINESS_RULE,
-    });
-  }
   const category = await findCategoryById(payload.categoryId);
   if (!category || !category.active) {
     throw new AppError('Selected category does not exist or is inactive.', {
