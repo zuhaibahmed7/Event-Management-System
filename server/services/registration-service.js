@@ -241,12 +241,6 @@ export async function markAttendance(actor, regId, attendanceStatus, now = new D
       code: ERROR_CODES.BUSINESS_RULE,
     });
   }
-  if (!hasEventStarted(ev, now)) {
-    throw new AppError('Attendance marking opens once the event start time is reached.', {
-      statusCode: HTTP_STATUS.CONFLICT,
-      code: ERROR_CODES.BUSINESS_RULE,
-    });
-  }
   return updateRegistrationById(reg.id, { attendance: attendanceStatus });
 }
 
