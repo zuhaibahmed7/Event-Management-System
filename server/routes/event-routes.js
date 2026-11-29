@@ -24,51 +24,12 @@ const router = Router();
 router.get('/', getPublicEvents);
 router.get('/:id', getEventById);
 
-router.post(
-  '/check-clash',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  checkClash
-);
-router.post(
-  '/',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  requireApprovedOrganizer,
-  createEventHandler
-);
-router.put(
-  '/:id',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  requireApprovedOrganizer,
-  updateEventHandler
-);
-router.post(
-  '/:id/publish',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  requireApprovedOrganizer,
-  publishEventHandler
-);
-router.post(
-  '/:id/cancel',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  requireApprovedOrganizer,
-  cancelEventHandler
-);
-router.post(
-  '/:id/register',
-  authenticateToken,
-  requireRole(USER_ROLES.ATTENDEE, USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  registerForEventHandler
-);
-router.get(
-  '/:id/registrations',
-  authenticateToken,
-  requireRole(USER_ROLES.ORGANIZER, USER_ROLES.ADMIN),
-  getEventRegistrationsHandler
-);
+router.post('/check-clash', authenticateToken, checkClash);
+router.post('/', authenticateToken, requireApprovedOrganizer, createEventHandler);
+router.put('/:id', authenticateToken, requireApprovedOrganizer, updateEventHandler);
+router.post('/:id/publish', authenticateToken, requireApprovedOrganizer, publishEventHandler);
+router.post('/:id/cancel', authenticateToken, requireApprovedOrganizer, cancelEventHandler);
+router.post('/:id/register', authenticateToken, registerForEventHandler);
+router.get('/:id/registrations', authenticateToken, getEventRegistrationsHandler);
 
 export default router;
