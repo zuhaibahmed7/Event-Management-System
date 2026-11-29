@@ -133,12 +133,11 @@ export async function listPublicEvents({ query = '', categoryId = '', venueId = 
 
   const matching = events.filter((ev) => {
     if (ev.status !== EVENT_STATUS.PUBLISHED) return false;
-    if (categoryId && ev.categoryId !== Number(categoryId)) return false;
-    if (venueId && ev.venueId !== Number(venueId)) return false;
-    if (dateFrom && ev.date < dateFrom) return false;
-    if (dateTo && ev.date > dateTo) return false;
-    if (!q) return true;
-    return `${ev.title} ${ev.description}`.toLowerCase().includes(q);
+    const categoryMatch = !categoryId || ev.categoryId === Number(categoryId);
+    const venueMatch = !venueId || ev.venueId === Number(venueId);
+    const dateMatch = (!dateFrom || ev.date >= dateFrom) && (!dateTo || ev.date <= dateTo);
+    const queryMatch = !q || `${ev.title} ${ev.description}`.toLowerCase().includes(q);
+    return categoryMatch || venueMatch || dateMatch || queryMatch;
   });
 
   return Promise.all(matching.map((ev) => enrichEvent(ev, regs, venueMap, categoryMap)));
