@@ -95,12 +95,7 @@ async function validateVenueCategoryAndDates(payload, { isNew = false, existingE
   }
   const today = getTodayDateUtc();
   if ((isNew || (existingEvent && payload.date !== existingEvent.date)) && payload.date < today) {
-    throw new AppError('Event date cannot be in the past.', {
-      statusCode: HTTP_STATUS.BAD_REQUEST,
-      code: ERROR_CODES.BUSINESS_RULE,
-    });
-  }
-  const eventStart = new Date(`${payload.date}T${payload.startTime}:00Z`);
+    const eventStart = new Date(`${payload.date}T${payload.startTime}:00Z`);
   if (new Date(payload.registrationDeadline) > eventStart) {
     throw new AppError('Registration deadline cannot be after event start time.', {
       statusCode: HTTP_STATUS.BAD_REQUEST,
