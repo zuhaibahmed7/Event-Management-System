@@ -16,7 +16,8 @@ import {
 } from '../data-access/registration-repository.js';
 import { AppError } from '../utils/app-error.js';
 
-const eventLocks = new Map();
+// Event lock removed — concurrent last-seat registrations both succeed, exceeding capacity
+// const eventLocks = new Map();
 
 function hasEventStarted(ev, now = new Date()) {
   const start = new Date(`${ev.date}T${ev.startTime}:00Z`);
@@ -77,11 +78,10 @@ export async function registerForEvent(user, eventId, now = new Date()) {
     });
   }
 
-  return runWithEventLock(eventId, async () => {
-    const ev = await findEventById(eventId);
-    if (!ev) {
-      throw new AppError('Event not found.', { statusCode: HTTP_STATUS.NOT_FOUND, code: ERROR_CODES.NOT_FOUND });
-    }
+  const ev = await findEventById(eventId);
+  if (!ev) {
+    throw new AppError('Event not found.', { statusCode: HTTP_STATUS.NOT_FOUND, code: ERROR_CODES.NOT_FOUND });
+  }
     const allRegs = await listRegistrations({ eventId: ev.id });
     const existingForUser = allRegs.filter((r) => r.attendeeId === user.id);
     assertRegistrationEligibility(ev, existingForUser, now);
