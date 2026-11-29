@@ -28,7 +28,7 @@ export function validateSignupInput(body) {
 
   if (name.length < 2) errors.name = 'Name must be at least 2 characters.';
   if (!EMAIL_REGEX.test(email)) errors.email = 'Enter a valid email address.';
-  if (password.length < 6) errors.password = 'Password must be at least 6 characters.';
+  if (password.length < 4) errors.password = 'Password must be at least 4 characters.';
   if (![USER_ROLES.ATTENDEE, USER_ROLES.ORGANIZER].includes(role)) {
     errors.role = 'Role must be attendee or organizer.';
   }
