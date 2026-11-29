@@ -47,7 +47,7 @@ export async function detectVenueClash(
     if (excludeEventId !== null && ev.id === Number(excludeEventId)) return false;
     if (ev.status !== EVENT_STATUS.PUBLISHED) return false;
     if (ev.venueId !== Number(venueId) || ev.date !== date) return false;
-    return newStart < toMinutes(ev.endTime) && newEnd > toMinutes(ev.startTime);
+    return newStart < toMinutes(ev.startTime);
   });
   if (!conflict) {
     return null;
