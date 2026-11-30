@@ -18,7 +18,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useMotionPreference } from '../../motion/presets.js';
 import { formatShortDate, formatTimeRange } from '../../utils/formatters.js';
 import { HeroFallbackBackground } from '../backgrounds/HeroScene3D.jsx';
-import { ParticleDots } from '../backgrounds/PageBackgrounds.jsx';
+import { GlowOrbs, ParticleDots } from '../backgrounds/PageBackgrounds.jsx';
 import { ProgressBar } from '../ui/BasicPrimitives.jsx';
 import { ErrorBoundary, lazyWithRetry } from '../ui/ErrorBoundary.jsx';
 import { EventCoverArt } from '../ui/EventCoverArt.jsx';
