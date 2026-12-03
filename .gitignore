@@ -6,3 +6,16 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local AI agent configuration
+.jetro/
+.agents/
+.gemini/
+
+# Temporary files
+*.tmp
+*.bak
+
+# OS files
+Thumbs.db
+Desktop.ini
